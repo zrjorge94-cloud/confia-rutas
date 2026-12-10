@@ -1,0 +1,320 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'>
+<style>
+:root{--rosa:#c2185b;--plum:#2a0f1f;--oro:#b8860b;--bg:#fbf5f8;--card:#fff;--tx:#222;--mut:#777;--ok:#2e7d32;--warn:#ef6c00;--bad:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#1a0c14;--card:#2a1620;--tx:#f3e9ee;--mut:#b9a3ae}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:var(--plum);color:#fff;padding:12px 16px 8px}
+header h1{font-size:17px;margin:0}header small{color:#f4c16b}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:700;background:#4a2236;color:#fff;font-size:14px}
+.tabs button.on{background:var(--rosa)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 16px}
+.sum div{background:var(--card);border-radius:10px;padding:8px;text-align:center;box-shadow:0 1px 3px #0002}
+.sum b{display:block;font-size:15px}.sum span{font-size:11px;color:var(--mut)}
+.card{background:var(--card);margin:8px 16px;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0002;border-left:6px solid #ccc}
+.card.Entregado{border-color:var(--ok);opacity:.75}.card.No{border-color:var(--warn)}.card.Devuelto{border-color:var(--bad)}
+.top{display:flex;gap:10px;align-items:flex-start}.num{background:var(--oro);color:#fff;border-radius:50%;min-width:34px;height:34px;display:grid;place-items:center;font-weight:800}
+.top .info{flex:1}.top .info b{font-size:15px}.dir{font-size:13px;color:var(--mut)}.nota{color:var(--rosa);font-weight:600;font-size:13px}.desc{color:#1565c0;font-weight:600;font-size:13px}.conf{color:#2e7d32;font-weight:700;font-size:13px}.noconf{color:#c62828;font-weight:700;font-size:13px}
+.mv{display:flex;flex-direction:column;gap:4px;flex:none}.mv button{padding:4px 10px;font-size:14px;line-height:1;border-radius:8px}.mv button:disabled{opacity:.3}
+.monto{font-weight:800;font-size:16px;color:var(--rosa);white-space:nowrap}
+.acts{display:flex;gap:6px;margin:8px 0}.acts a{flex:1;text-align:center;text-decoration:none;font-size:13px;padding:7px;border-radius:8px;background:#f1e3ea;color:#2a0f1f;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.row button{border:1.5px solid #d8bfcb;background:transparent;color:var(--tx);border-radius:20px;padding:7px 11px;font-size:13px;font-weight:600}
+.row button.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.row.est button.on[data-v=Entregado]{background:var(--ok);border-color:var(--ok)}
+.row.est button.on[data-v="No contesta"]{background:var(--warn);border-color:var(--warn)}
+.row.est button.on[data-v=Devuelto]{background:var(--bad);border-color:var(--bad)}
+.lbl{font-size:11px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+footer{padding:12px 16px 40px;display:grid;gap:8px}
+footer button,footer a{display:block;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700}
+.firma{text-align:center;font-size:11px;color:var(--mut);margin-top:6px}
+.aviso{margin:10px 16px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a4b00;font-weight:700;font-size:13px}
+.acts a.off{opacity:.35;pointer-events:none}.ruta{margin:10px 16px 4px;padding:8px 10px;border-radius:10px;background:var(--card)}.ruta .acts{flex-wrap:wrap}.ruta .acts a{flex:1 1 45%;background:#c2185b;color:#fff}.ruta .det{font-size:11px;color:var(--mut)}@media print{.ruta{display:none}}.vacio{padding:20px;text-align:center;color:var(--mut)}
+.wa{background:#25d366;color:#fff}
+.row input.pe{flex:1;border:1.5px solid #d8bfcb;border-radius:10px;padding:8px;font-size:15px;background:transparent;color:var(--tx)}.row button:disabled{opacity:.35}.sum .det{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--mut);text-align:center}
+.sum .mal b{color:var(--bad)}.sum .bien b{color:var(--ok)}
+.alerta{margin-top:8px;padding:7px 9px;border-radius:8px;background:#fdecea;color:var(--bad);font-weight:700;font-size:13px}
+.hist{margin-top:6px;font-size:11px;color:var(--mut)}.fotos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.cam{border:1.5px solid #c2185b;color:#c2185b;border-radius:20px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer}.cam input{display:none}.cam.gal{background:#c2185b;color:#fff}.fotos .tip{flex-basis:100%;font-size:11px;color:var(--mut)}.fotos img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid #ccc}.fotos button{border:1.5px solid #d8bfcb;background:transparent;color:var(--tx);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:600}.wa2{display:block;margin:8px 0;padding:10px;border:0;border-radius:10px;background:#5b2a45;color:#fff;font-weight:700;font-size:14px;width:100%}@media print{.fotos,.wa2{display:none!important}}#rev ul{margin:6px 0;padding-left:18px;font-weight:400}#rev button{border:0;border-radius:8px;padding:6px 12px;font-weight:700;margin-top:4px}#rev pre{white-space:pre-wrap;word-break:break-all;font-size:10px;max-height:240px;overflow:auto;background:#fff;color:#222;padding:6px;border-radius:6px}
+.aviso.mal{background:#fdecea;color:var(--bad)}.gs{padding:0 16px;font-size:11px;color:var(--mut);text-align:center}.pr{display:none}
+@media print{@page{margin:12mm}:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#333;--rosa:#000}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#000}header{position:static;background:#fff;color:#000;padding:0 0 4px}header small{color:#000}.tabs,.acts,.row,.lbl,.hist,.alerta,.gs,.aviso,footer a,footer button{display:none!important}.pr{display:block;font-size:12px;margin-top:4px}.prt{font-size:16px;font-weight:800;margin:6px 0}.sum{padding:4px 0;break-inside:avoid}.sum div{box-shadow:none;border:1px solid #999}.card{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #999;border-left-width:6px;margin:6px 0;padding:8px;opacity:1!important}.num{border:1px solid #000;color:#000;background:#fff}footer{padding:8px 0}}.rs{background:transparent;color:var(--mut);border:1px solid #ccc!important}
+</style></head><body>
+<header><h1>Confía Envíos · Control de rutas</h1><small>Mookamariel · Entrega <span id="fch"></span></small>
+<div class="tabs" id="tabs"></div></header>
+<div id="aviso" class="aviso" hidden></div><div id="err" class="aviso mal" hidden></div><div id="conf" class="aviso" hidden></div><div id="rev" class="aviso" hidden></div>
+<div class="sum" id="sum"></div><div id="gs" class="gs"></div><div id="list"></div>
+<footer><a class="wa" id="wa" href="#" rel="noopener">📲 Enviar resumen por WhatsApp</a>
+<button type="button" class="wa2" id="fts">📤 Enviar todas las fotos de esta ruta</button>
+<button type="button" class="rs" id="rs">Reiniciar marcas</button>
+<div class="firma">Sistema desarrollado por Jorge · ZionQuant<br>Uso exclusivo de Mookamariel · Confía Envíos · © 2026<br>Uso interno: no reenviar. Contiene datos personales (Ley 1581 de 2012). No reenvíes este enlace.</div></footer>
+<script>
+"use strict";
+window.__arranca=function(){
+const P_=window.__P, DATA=P_.d, FECHA=P_.f, FISO=P_.i, MODO=P_.m, ARCH=P_.a;
+// Una clave por archivo: las marcas del TODOS y de cada domiciliario no se mezclan aunque se abran en el mismo equipo.
+const KEY="ctl3_"+FISO+"_"+ARCH, KREV=KEY+"_revision", KOLD="ctl2_"+FISO, HMAX=50;
+const OFI=MODO==="oficina";
+// ---- Fotos (QR / comprobantes): se toman con la cámara y quedan en este equipo, comprimidas ----
+const KFOT=KEY+"_fotos", FMAX=3; let FT={};
+try{const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))FT=x}catch(e){FT={}}
+function guardarFotos(){try{localStorage.setItem(KFOT,JSON.stringify(FT));return true}catch(e){return false}}
+// Se lee como data: (la política de seguridad del archivo solo deja mostrar imágenes data:).
+function comprimir(file){return new Promise((ok,mal)=>{const fr=new FileReader();fr.onerror=mal;
+ fr.onload=()=>{const im=new Image();
+  im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
+   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+   ok(c.toDataURL("image/jpeg",0.6))};
+  im.onerror=mal;im.src=fr.result};
+ fr.readAsDataURL(file)})}
+function aArchivo(d,n){const b=atob(d.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+ return new File([a],n,{type:"image/jpeg"})}
+const limpio=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,40);
+async function compartir(ids){const files=[],txt=[];
+ ids.forEach(id=>{const p=PEDIDOS[id],l=FT[id]||[];if(!p||!l.length)return;const s=st[id]||{};
+  l.forEach((d,i)=>files.push(aArchivo(d,"Parada_"+(p.parada||"-")+"_"+limpio(p.cliente)+(l.length>1?"_"+(i+1):"")+".jpg")));
+  txt.push((p.parada||"-")+". "+p.cliente+": "+(s.e||"Pendiente")+(s.p?" ("+pagoTxt(s,num(p.monto))+")":"")+" "+fmt(p.monto))});
+ if(!files.length){alert("No hay fotos para enviar.");return}
+ const data={files,text:"📷 "+DATA[g].dom+" · "+FECHA+"\n"+txt.join("\n")};
+ if(!(navigator.canShare&&navigator.canShare({files}))){alert("Este navegador no deja compartir fotos desde el archivo. Ábrelo en Chrome (Android) o Safari (iPhone).");return}
+ try{await navigator.share(data)}catch(e){if(e&&e.name!=="AbortError")alert("No se pudo compartir: "+e.message)}}
+const PAG=["Efectivo","QR","Nequi","Daviplata","Mixto"], DIG=["QR","Nequi","Daviplata"], EST=["Entregado","No contesta","Devuelto"];
+const $=id=>document.getElementById(id);
+const ESC={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>ESC[c]);
+const okUrl=u=>/^https:\/\/(www\.google\.com\/maps\/|waze\.com\/ul\?)/.test(String(u))?String(u):"";
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+// En iPhone la vista previa de WhatsApp/Archivos bloquea los enlaces a pestaña nueva: se abre la app directamente.
+const mapsUrl=p=>okUrl(p.mapa);
+const wazeUrl=p=>okUrl(p.waze);
+// Ruta completa: Google Maps acepta destino + 9 paradas intermedias por enlace, así que se parte en tramos de 10.
+// Se saltan las paradas ya Entregadas o Devueltas. Waze no admite varias paradas en un enlace.
+const TRAMO=9, ORIGEN=P_.o||"";
+function tramos(ps){const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
+ for(let i=0;i<q.length;i+=TRAMO){const t=q.slice(i,i+TRAMO),dst=t[t.length-1],via=t.slice(0,-1);
+  // Antes de la primera entrega la ruta sale desde la casa de Maigo; después, desde donde esté el domiciliario.
+  const o=(i===0&&!ps.some(p=>(st[p.id]||{}).e))?ORIGEN:"";
+  const url=false?""
+   // Formato oficial (api=1): la app de Maps en Android sí toma todas las paradas; el formato /dir/a/b/c solo abría una.
+   :"https://www.google.com/maps/dir/?api=1"+(o?"&origin="+encodeURIComponent(o):"")+"&destination="+encodeURIComponent(dst.q)+(via.length?"&waypoints="+via.map(p=>encodeURIComponent(p.q)).join("%7C"):"")+"&travelmode=driving";
+  out.push({url,de:t[0]._pos||t[0].parada||"–",a:dst._pos||dst.parada||"–",n:t.length})}
+ return out}
+// ---- Orden propio del domiciliario (solo en este celular) ----
+function kOrd(){return KEY+"_orden_"+g}
+function ordenados(){const base=DATA[g].pedidos;let o=[];try{o=JSON.parse(localStorage.getItem(kOrd())||"[]")}catch(e){o=[]}
+ const pos=new Map(o.map((id,i)=>[id,i]));const ps=base.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e3+base.indexOf(a))-(pos.has(b.id)?pos.get(b.id):1e3+base.indexOf(b)));
+ ps.forEach((p,i)=>p._pos=i+1);return ps}
+function mover(id,d){const ps=ordenados(),i=ps.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=ps.length)return;
+ [ps[i],ps[j]]=[ps[j],ps[i]];try{localStorage.setItem(kOrd(),JSON.stringify(ps.map(p=>p.id)))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
+function ordenPropio(){try{return !!localStorage.getItem(kOrd())}catch(e){return false}}
+const fmt=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-CO");
+// Monto válido: número finito y no negativo. Si no, NO se corrige: se marca y no entra en los totales.
+const num=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
+// Pago dividido (Mixto): parte en efectivo (pe) y el resto digital (pd). Devuelve [[método,valor],...] o null si está incompleto.
+function partes(s,m){if(!s.p)return null;if(s.p!=="Mixto")return m===null?null:[[s.p,m]];
+ if(m===null||!Number.isInteger(s.pe)||s.pe<=0||s.pe>=m||!DIG.includes(s.pd))return null;return[["Efectivo",s.pe],[s.pd,m-s.pe]]}
+function pagoTxt(s,m){if(!s.p)return "";if(s.p!=="Mixto")return s.p;const pt=partes(s,m);
+ return pt?"Efectivo "+fmt(pt[0][1])+" + "+pt[1][0]+" "+fmt(pt[1][1]):"PAGO DIVIDIDO INCOMPLETO"}
+const hora=()=>new Date().toLocaleString("es-CO",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const horaC=()=>new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});
+const addH=(s,t,m)=>{s.h=s.h||[];s.h.push({t,m});if(s.h.length>HMAX)s.h.splice(0,s.h.length-HMAX)};
+const GRUPOS=Object.keys(DATA);
+const PEDIDOS={};GRUPOS.forEach(g=>DATA[g].pedidos.forEach(p=>{PEDIDOS[p.id]=p}));
+const nom=k=>PEDIDOS[k]?(PEDIDOS[k].parada||"-")+". "+PEDIDOS[k].cliente:"Pedido "+k;
+// ---- Almacenamiento: toda lectura/escritura se comprueba ----
+function leer(k){try{return{ok:true,v:localStorage.getItem(k)}}catch(e){return{ok:false,v:null}}}
+function escribir(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}}
+function estado(ok,msg){const e=$("err"),gs=$("gs");
+ if(ok){e.hidden=true;gs.textContent="✔ Guardado y comprobado en este equipo · "+hora()}
+ else{e.hidden=false;e.textContent=msg||"⚠ NO SE PUDO GUARDAR. La última marca está solo en pantalla: no cierres el archivo. Envía el resumen por WhatsApp para no perder la información y ábrelo en Chrome o Safari.";gs.textContent="✖ Sin guardar"}}
+// ---- Carga y revisión de marcas: nada se borra en silencio ----
+let st={},ver=0,rev=[],revOk=null,ultimoCrudo="",bloqueo=false;
+function validar(raw,legado){const out={},r=[];
+ Object.keys(raw).forEach(k=>{const s=raw[k];
+  if(!PEDIDOS[k]){if(!legado)r.push({k,m:"Marca de un pedido que no está en este archivo (no se cuenta)"});return}
+  if(!s||typeof s!=="object"||Array.isArray(s)){r.push({k,m:"Marca con formato inválido (no se cuenta)"});return}
+  const n={h:Array.isArray(s.h)?s.h.filter(x=>x&&typeof x==="object").slice(-HMAX).map(x=>({t:String(x.t||"").slice(0,40),m:String(x.m||"").slice(0,200)})):[]};
+  if(s.e!==undefined){if(EST.includes(s.e))n.e=s.e;else r.push({k,m:"Estado no válido «"+String(s.e).slice(0,30)+"» (no se cuenta)"})}
+  if(n.e&&typeof s.te==="string")n.te=s.te.slice(0,20);
+  if(s.p!==undefined){
+   if(!PAG.includes(s.p))r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
+   else if(n.e!=="Entregado"){r.push({k,m:"Tenía pago "+s.p+" sin estar Entregado: el pago no se cuenta"});addH(n,hora(),"Pago "+s.p+" no contado al abrir: el pedido no estaba Entregado")}
+   else{n.p=s.p;if(n.p==="Mixto"){if(Number.isInteger(s.pe)&&s.pe>0)n.pe=s.pe;if(DIG.includes(s.pd))n.pd=s.pd}}}
+  if(s.v!==undefined&&s.v!==false){if(s.v===true&&n.e==="Entregado"&&n.p&&partes(n,num((PEDIDOS[k]||{}).monto)))n.v=true;else r.push({k,m:"Verificación de oficina sin entrega y pago válidos (no se cuenta)"})}
+  out[k]=n});
+ return{st:out,rev:r}}
+function cargar(){
+ const a=leer(KEY);let crudo=a.v||"",legado=false;
+ if(!a.ok)estado(false,"⚠ El navegador no deja usar el almacenamiento: las marcas NO se guardarán. Ábrelo en Chrome o Safari.");
+ if(!crudo){const o=leer(KOLD);if(o.ok&&o.v){crudo=o.v;legado=true}}
+ ultimoCrudo=crudo;
+ let raw={},r=[];
+ if(crudo){try{raw=JSON.parse(crudo)}catch(e){raw=null}}
+ if(!raw||typeof raw!=="object"||Array.isArray(raw)){r.push({k:"",m:"Las marcas guardadas estaban dañadas y no se pudieron leer"});raw={}}
+ let datos=raw,v=0;
+ if(!legado&&raw.d&&typeof raw.d==="object"&&!Array.isArray(raw.d)){datos=raw.d;v=Number(raw._v)||0}
+ const x=validar(datos,legado);st=x.st;ver=v;rev=r.concat(x.rev);
+ if(rev.length){revOk=respaldar("revisión al abrir",crudo,rev)}else revOk=null;
+ // Sin copia comprobada no se sobrescriben las marcas originales.
+ bloqueo=rev.length>0&&!revOk;
+ return legado}
+function respaldos(){const r=leer(KREV);if(!r.ok||!r.v)return[];try{const l=JSON.parse(r.v);return Array.isArray(l)?l:[]}catch(e){return[]}}
+function respaldar(motivo,crudo,hallazgos){const l=respaldos();
+ l.push({motivo,fecha:new Date().toISOString(),original:crudo,hallazgos:hallazgos||[]});
+ const ok=escribir(KREV,JSON.stringify(l.slice(-20)));
+ return ok&&respaldos().some(b=>b.original===crudo)}
+function externo(){const a=leer(KEY);if(!a.ok||!a.v||a.v===ultimoCrudo)return false;let x=null;try{x=JSON.parse(a.v)}catch(e){return true}
+ return !(x&&typeof x==="object")||(Number(x._v)||0)!==ver}
+function save(){if(bloqueo){estado(false,"⚠ NO SE GUARDA NADA: hay marcas con problemas y no se pudo guardar su copia. Para no perder las originales, avisa a la oficina antes de seguir marcando.");return false}
+ const s=JSON.stringify({_v:ver+1,_t:new Date().toISOString(),archivo:ARCH,d:st});
+ if(escribir(KEY,s)){ver++;ultimoCrudo=s;estado(true);return true}
+ estado(false);return false}
+function recargar(msg){cargar();const c=$("conf");c.hidden=false;c.textContent=msg;draw();revision()}
+// ---- Cambios: cada uno queda en el historial del pedido ----
+function cambiar(id,c,v){
+ if(externo()){recargar("⚠ Este archivo se modificó en otra pestaña o ventana. Se cargaron esos cambios y tu última marca NO se aplicó: vuelve a marcarla.");return}
+ const s=st[id]=st[id]||{h:[]};const t=hora();
+ if(c==="e"){const nu=s.e===v?undefined:v;
+  addH(s,t,"Entrega: "+(s.e||"Pendiente")+" → "+(nu||"Pendiente"));
+  if(nu!=="Entregado"&&s.p){addH(s,t,"Pago "+s.p+" anulado: ya no está Entregado");delete s.p;delete s.pe;delete s.pd}
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu){s.e=nu;s.te=horaC()}else{delete s.e;delete s.te}}
+ else if(c==="p"){if(s.e!=="Entregado")return;const nu=s.p===v?undefined:v;
+  addH(s,t,"Pago: "+(s.p||"sin método")+" → "+(nu||"sin método"));
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu)s.p=nu;else delete s.p;if(nu!=="Mixto"){delete s.pe;delete s.pd}}
+ else if(c==="pd"||c==="pe"){if(s.e!=="Entregado"||s.p!=="Mixto")return;
+  const m=num(PEDIDOS[id].monto);let nu=v;
+  if(c==="pe"){nu=parseInt(String(v).replace(/\D/g,""),10);if(!(nu>0&&(m===null||nu<m))){alert("El efectivo debe ser mayor que $0 y menor que el valor del pedido ("+fmt(m)+")");draw();return}}
+  else if(s.pd===v)nu=undefined;
+  addH(s,t,(c==="pe"?"Efectivo del pago dividido: ":"Parte digital: ")+(s[c]!==undefined?(c==="pe"?fmt(s[c]):s[c]):"—")+" → "+(nu!==undefined?(c==="pe"?fmt(nu):nu):"—"));
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu!==undefined)s[c]=nu;else delete s[c]}
+ else if(c==="v"){if(!OFI||s.e!=="Entregado"||!partes(s,num(PEDIDOS[id].monto)))return;
+  if(s.v){delete s.v;addH(s,t,"Verificación de oficina retirada")}else{s.v=true;addH(s,t,"Verificado en oficina ("+pagoTxt(s,num(PEDIDOS[id].monto))+")")}}
+ $("conf").hidden=true;save();draw()}
+// ---- Cálculo del recaudo ----
+function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv:0,m:{Efectivo:0,QR:0,Nequi:0,Daviplata:0},reg:0,conc:0,falt:[]};
+ ps.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),et=(p.parada||"-")+". "+p.cliente;
+  if(m===null){r.inv++;r.falt.push(et+": monto inválido")}
+  if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
+  if(s.e==="No contesta"){r.nc++;return}
+  if(s.e==="Devuelto"){r.dev++;return}
+  r.ent++;
+  if(!s.p){r.sinp++;r.sinpM+=m||0;r.falt.push(et+": entregado SIN método de pago");return}
+  if(m===null)return;
+  const pt=partes(s,m);if(!pt){r.sinp++;r.sinpM+=m;r.falt.push(et+": pago dividido incompleto");return}
+  pt.forEach(([k,v])=>{r.m[k]+=v});r.reg+=m;if(s.v)r.conc+=m;else if(OFI)r.falt.push(et+": falta verificar en oficina")});
+ r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;
+ r.pc=r.reg-r.conc+r.sinpM;
+ r.ok=OFI&&r.falt.length===0&&r.pc===0;
+ return r}
+let g=GRUPOS[0];
+function tabs(){$("tabs").innerHTML=GRUPOS.map((r,i)=>`<button type="button" data-act="tab" data-i="${i}" class="${r===g?"on":""}">${esc(DATA[r].dom)} · ${esc(DATA[r].ruta)}</button>`).join("")}
+function botones(id,campo,lista,actual,off){return lista.map(v=>`<button type="button" data-act="set" data-id="${esc(id)}" data-c="${esc(campo)}" data-v="${esc(v)}" class="${actual===v?"on":""}"${off?" disabled":""}>${esc(v)}</button>`).join("")}
+function draw(){
+ if(!g){$("list").innerHTML='<p class="vacio">No hay pedidos en este archivo.</p>';return}
+ tabs();const ps=ordenados(),r=calc(ps);
+ const tr=tramos(ps);
+ $("list").innerHTML=(tr.length?`<div class="ruta"><div class="lbl">🗺️ Ruta completa en Google Maps (en orden, sin las ya entregadas)</div><div class="acts">${tr.map((t,i)=>`<a href="${esc(t.url)}"${' target="_blank" rel="noopener noreferrer"'}>${tr.length>1?"Tramo "+(i+1)+": ":""}${t.n>1?"paradas "+esc(t.de)+" a "+esc(t.a)+" ("+t.n+")":"parada "+esc(t.de)}</a>`).join("")}</div>${tr.length>1?'<div class="det">Al terminar un tramo, abre el siguiente. Maps sale desde donde estés.</div>':""}</div>`:"")+(ordenPropio()?'<div class="det">↕ Estás usando tu propio orden. <button type="button" data-act="ordreset">Volver al orden original</button></div>':'')+`<div class="pr prt">Ruta ${esc(DATA[g].ruta)} · ${esc(DATA[g].dom)} · ${esc(FECHA)}</div>`+ps.map(p=>{const s=st[p.id]||{},m=num(p.monto);
+  const tel=String(p.telefono||"").replace(/\D/g,""),telOk=/^3\d{9}$/.test(tel);
+  const maps=mapsUrl(p),waze=wazeUrl(p),ext=1;
+  const a=(ok,href,txt,ext)=>ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${esc(txt)}</a>`:`<a class="off" aria-disabled="true">${esc(txt)}</a>`;
+  const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
+  return `<div class="card ${esc((s.e||"").split(" ")[0])}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="mv"><button type="button" data-act="up" data-id="${esc(p.id)}" aria-label="Subir"${p._pos===1?" disabled":""}>▲</button><button type="button" data-act="down" data-id="${esc(p.id)}" aria-label="Bajar"${p._pos===ps.length?" disabled":""}>▼</button></div>
+  <div class="info"><b>${esc(p.cliente)}</b><div class="dir">${esc(p.direccion)}</div>${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
+  <div class="monto">${m===null?"¿?":m===0?"0 cobro":fmt(m)}</div></div>${s.e&&s.te?`<div class="desc">⏱ ${esc(s.e)} a las ${esc(s.te)}</div>`:""}
+  <div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>
+  <div class="acts">${a(telOk,"tel:"+tel,"📞 Llamar")}${a(telOk,"https://wa.me/57"+tel,"💬 WhatsApp",ext)}${a(maps,maps,"🗺️ Maps",ext)}${a(waze,waze,"🚗 Waze",ext)}</div>
+  <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
+  <div class="lbl">Pago${s.e==="Entregado"?"":" (se marca cuando esté Entregado)"}</div><div class="row">${botones(p.id,"p",PAG,s.p,s.e!=="Entregado")}</div>
+  ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&m!==null&&s.pe<m?" ("+esc(fmt(m-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
+  ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ Entregado sin método de pago: márcalo para que cuadre</div>':""}
+  <div class="fotos">${(FT[p.id]||[]).length<FMAX?`<label class="cam gal">🖼️ Foto de la galería<input type="file" accept="image/*" data-foto="${esc(p.id)}"></label><label class="cam">📷 Cámara<input type="file" accept="image/*" capture="environment" data-foto="${esc(p.id)}"></label>`:""}${(FT[p.id]||[]).length?"":'<span class="tip">Toma la foto o el pantallazo con la cámara del celular y luego escógelo en «Foto de la galería». Si «Cámara» muestra «memoria insuficiente», usa la galería.</span>'}${(FT[p.id]||[]).map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}${(FT[p.id]||[]).length?`<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button><button type="button" data-act="fdel" data-id="${esc(p.id)}">🗑 Borrar última</button>`:""}</div>
+  ${OFI&&s.e==="Entregado"&&partes(s,m)?`<div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="v" data-v="1" class="${s.v?"on":""}">✔ Verificado en oficina</button></div>`:""}
+  ${ult?`<div class="hist">↺ ${esc(ult.t)} · ${esc(ult.m)}${s.h.length>1?` (${esc(s.h.length)} cambios)`:""}</div>`:""}</div>`}).join("");
+ $("sum").innerHTML=`<div><b>${r.ent}/${r.n}</b><span>Entregados</span></div><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
+ <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
+ <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div>
+ <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p>`;
+ enlace(r);
+}
+function enlace(r){const ps=DATA[g].pedidos;const l=[];
+ ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":fmt(p.monto)}`)});
+ const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo: ${fmt(r.ef)}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
+ $("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
+// ---- Panel de revisión y recuperación del respaldo ----
+function revision(){const b=$("rev");if(!rev.length){b.hidden=true;return}b.hidden=false;
+ const copia=revOk?"Quedó una copia de las marcas originales en este equipo (comprobada).":"⚠ NO se pudo guardar la copia de las marcas originales: no borres nada y avisa a la oficina.";
+ b.innerHTML=`⚠ Se encontraron ${rev.length} marca(s) guardada(s) con problemas. No cuentan en los totales y no se borraron. ${esc(copia)}<ul>${rev.map(x=>`<li>${esc(x.k?nom(x.k):"Archivo de marcas")}: ${esc(x.m)}</li>`).join("")}</ul><button type="button" data-act="revok">Entendido</button> <button type="button" data-act="vercopia">Ver copia</button> <button type="button" data-act="restaurar">Restaurar copia</button><pre id="copia" hidden></pre>`}
+function verCopia(){const l=respaldos(),p=$("copia");p.hidden=!p.hidden;p.textContent=l.length?JSON.stringify(l[l.length-1],null,1):"No hay copias guardadas en este equipo."}
+function restaurar(){const l=respaldos();if(!l.length){alert("No hay copias guardadas en este equipo.");return}
+ const b=l[l.length-1];
+ if(!confirm("¿Restaurar las marcas guardadas el "+b.fecha+"?\nLas marcas actuales se guardarán antes como otra copia. No se borra ningún historial."))return;
+ if(!respaldar("antes de restaurar",leer(KEY).v||"",[])){alert("No se pudo guardar la copia de las marcas actuales. No se restauró nada.");return}
+ if(!escribir(KEY,b.original)){alert("No se pudo escribir en el almacenamiento. No se restauró nada.");estado(false);return}
+ recargar("Se restauró la copia del "+b.fecha+". Revisa las marcas.")}
+let rsArm=null,rsT;
+function desarmar(){clearTimeout(rsT);rsArm=null;$("rs").textContent="Reiniciar marcas"}
+function pedirReset(){const b=$("rs");
+ if(rsArm!==g){clearTimeout(rsT);rsArm=g;b.textContent="Toca otra vez para borrar las marcas de "+DATA[g].dom+" · "+DATA[g].ruta;rsT=setTimeout(desarmar,4000);return}
+ desarmar();
+ if(externo()){recargar("⚠ Este archivo se modificó en otra pestaña o ventana. Se cargaron esos cambios y NO se reinició nada.");return}
+ const t=hora();
+ DATA[g].pedidos.forEach(p=>{const s=st[p.id];if(!s)return;
+  if(s.e||s.p||s.v)addH(s,t,"Marcas reiniciadas (antes: "+(s.e||"Pendiente")+(s.p?", "+s.p:"")+(s.v?", verificado":"")+")");
+  delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.v});
+ save();draw()}
+document.addEventListener("change",async ev=>{const inp=ev.target.closest("input[data-foto]");if(!inp||!inp.files||!inp.files[0])return;
+ const id=inp.dataset.foto;if(!PEDIDOS[id])return;
+ try{const d=await comprimir(inp.files[0]);const l=FT[id]=FT[id]||[];if(l.length>=FMAX)return;l.push(d);
+  if(!guardarFotos())alert("⚠ La foto quedó en pantalla pero NO se pudo guardar (memoria llena). Envíala ya con 📤 Enviar.");
+  const s=st[id]=st[id]||{h:[]};addH(s,hora(),"Foto tomada ("+l.length+")");save()}
+ catch(e){alert("No se pudo leer la foto. Intenta de nuevo.")}
+ draw()});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts");if(!b)return;
+ if(b.id==="rs"){pedirReset();return}
+ if(b.id==="fts"){compartir(DATA[g].pedidos.map(p=>p.id));return}
+ const act=b.dataset.act;
+ if(act==="revok"){$("rev").hidden=true;return}
+ if(act==="vercopia"){verCopia();return}
+ if(act==="restaurar"){restaurar();return}
+ if(act==="up"||act==="down"){mover(b.dataset.id,act==="up"?-1:1);return}
+ if(act==="ordreset"){if(confirm("¿Volver al orden original de la oficina?")){try{localStorage.removeItem(kOrd())}catch(e){}draw()}return}
+ if(act==="fsend"){compartir([b.dataset.id]);return}
+ if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
+ if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
+ if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
+  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG:c==="pd"?DIG:c==="v"?["1"]:[]).includes(v))return;
+  cambiar(id,c,v)}});
+document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
+ if(i.value.trim()==="")return;cambiar(i.dataset.id,"pe",i.value)});
+// Otra pestaña con este mismo archivo guardó cambios: se cargan y se avisa (no se sobrescriben).
+window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
+const hoy=new Date(),ini=new Date(FISO+"T00:00:00"),fin=new Date(FISO+"T23:59:59");
+if(hoy>fin){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es del "+FECHA+". Puede estar desactualizado: pide el de hoy y borra este."}
+else if(hoy<ini){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es para el "+FECHA+" y todavía no es ese día. No marques entregas antes de tiempo."}
+const legado=cargar();
+if(legado&&Object.keys(st).length)save();   // copia las marcas anteriores (ctl2_) a la clave de este archivo; el original no se toca
+revision();draw();
+};
+</script><script>
+"use strict";
+(function(){
+function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function msg(t){document.getElementById("list").innerHTML='<p class="vacio">'+t+'</p>'}
+const h=location.hash.slice(1);
+if(!h){msg("Este enlace no trae ruta. Pide el enlace del día a la oficina.");return}
+if(typeof DecompressionStream==="undefined"){msg("Este navegador es muy viejo. Actualiza el celular o abre el enlace en Chrome.");return}
+new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
+ const P=JSON.parse(t);
+ const c=new Date(P.i+"T23:59:59");c.setDate(c.getDate()+1);
+ if(new Date()>c){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf("ctl3_"+P.i)===0)localStorage.removeItem(k)}}catch(e){}
+  msg("⛔ Esta ruta ya caducó. Pide el enlace nuevo a la oficina.");return}
+ for(const g of Object.values(P.d))for(const p of g.pedidos){const q=encodeURIComponent(p.q||"");
+  p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
+  for(const k of ["notas","descripcion","confirmacion","localidad"])if(p[k]==null)p[k]=""}
+ document.getElementById("fch").textContent=P.f;document.title="Control de rutas "+P.f;
+ window.__P=P;window.__arranca();
+}).catch(()=>msg("El enlace está incompleto o dañado. Pide que te lo reenvíen completo."));
+})();
+</script></body></html>
