@@ -11,12 +11,12 @@ header h1{font-size:17px;margin:0}header small{color:#f4c16b}
 .tabs button.on{background:var(--rosa)}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 16px}
 .sum div{background:var(--card);border-radius:10px;padding:8px;text-align:center;box-shadow:0 1px 3px #0002}
-.sum b{display:block;font-size:15px}.sum span{font-size:11px;color:var(--mut)}
-.card{background:var(--card);margin:8px 16px;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0002;border-left:6px solid #ccc}
+.sum b{display:block;font-size:15px}.sum span{font-size:11px;color:var(--mut)}.sum .big{padding:12px 6px}.sum .big b{font-size:22px}.sum .big span{font-size:13px}.sum details{grid-column:1/-1}.sum summary{text-align:center;padding:8px;color:var(--mut);font-size:13px;cursor:pointer}.sum2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sum2 div{background:var(--card);border-radius:10px;padding:8px;text-align:center}.sum2 b{display:block;font-size:15px}.sum2 span{font-size:11px;color:var(--mut)}.sum2 .mal b{color:var(--bad)}.sum2 .bien b{color:var(--ok)}
+.est button{flex:1;padding:12px 6px;font-size:15px}.card{background:var(--card);margin:8px 16px;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0002;border-left:6px solid #ccc}
 .card.Entregado{border-color:var(--ok);opacity:.75}.card.No{border-color:var(--warn)}.card.Devuelto{border-color:var(--bad)}
 .top{display:flex;gap:10px;align-items:flex-start}.num{background:var(--oro);color:#fff;border-radius:50%;min-width:34px;height:34px;display:grid;place-items:center;font-weight:800}
 .top .info{flex:1}.top .info b{font-size:15px}.dir{font-size:13px;color:var(--mut)}.nota{color:var(--rosa);font-weight:600;font-size:13px}.desc{color:#1565c0;font-weight:600;font-size:13px}.conf{color:#2e7d32;font-weight:700;font-size:13px}.noconf{color:#c62828;font-weight:700;font-size:13px}
-.mv{display:flex;flex-direction:column;gap:4px;flex:none}.mv button{padding:4px 10px;font-size:14px;line-height:1;border-radius:8px}.mv button:disabled{opacity:.3}
+.grip{flex:none;font-size:26px;line-height:34px;padding:0 6px;color:var(--mut);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.card.drag{position:relative;z-index:9;box-shadow:0 12px 30px #0006;transform:scale(1.03);transition:none;opacity:.97}.card{transition:transform .15s}
 .monto{font-weight:800;font-size:16px;color:var(--rosa);white-space:nowrap}
 .acts{display:flex;gap:6px;margin:8px 0}.acts a{flex:1;text-align:center;text-decoration:none;font-size:13px;padding:7px;border-radius:8px;background:#f1e3ea;color:#2a0f1f;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -225,24 +225,25 @@ function draw(){
   const maps=mapsUrl(p),waze=wazeUrl(p),ext=1;
   const a=(ok,href,txt,ext)=>ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${esc(txt)}</a>`:`<a class="off" aria-disabled="true">${esc(txt)}</a>`;
   const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
-  return `<div class="card ${esc((s.e||"").split(" ")[0])}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="mv"><button type="button" data-act="up" data-id="${esc(p.id)}" aria-label="Subir"${p._pos===1?" disabled":""}>▲</button><button type="button" data-act="down" data-id="${esc(p.id)}" aria-label="Bajar"${p._pos===ps.length?" disabled":""}>▼</button></div>
+  return `<div class="card ${esc((s.e||"").split(" ")[0])}" data-card="${esc(p.id)}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="grip" aria-label="Mantén presionado y arrastra para cambiar el orden">⠿</div>
   <div class="info"><b>${esc(p.cliente)}</b><div class="dir">${esc(p.direccion)}</div>${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
   <div class="monto">${m===null?"¿?":m===0?"0 cobro":fmt(m)}</div></div>${s.e&&s.te?`<div class="desc">⏱ ${esc(s.e)} a las ${esc(s.te)}</div>`:""}
   <div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>
   <div class="acts">${a(telOk,"tel:"+tel,"📞 Llamar")}${a(telOk,"https://wa.me/57"+tel,"💬 WhatsApp",ext)}${a(maps,maps,"🗺️ Maps",ext)}${a(waze,waze,"🚗 Waze",ext)}</div>
   <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
-  <div class="lbl">Pago${s.e==="Entregado"?"":" (se marca cuando esté Entregado)"}</div><div class="row">${botones(p.id,"p",PAG,s.p,s.e!=="Entregado")}</div>
+  ${s.e==="Entregado"?`<div class="lbl">¿Cómo pagó?</div><div class="row">${botones(p.id,"p",PAG,s.p)}</div>`:""}
   ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&m!==null&&s.pe<m?" ("+esc(fmt(m-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
   ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):""}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
   ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ Entregado sin método de pago: márcalo para que cuadre</div>':""}
   <div class="fotos">${(FT[p.id]||[]).length<FMAX?`<label class="cam gal">🖼️ Foto de la galería<input type="file" accept="image/*" data-foto="${esc(p.id)}"></label><label class="cam">📷 Cámara<input type="file" accept="image/*" capture="environment" data-foto="${esc(p.id)}"></label>`:""}${(FT[p.id]||[]).length?"":'<span class="tip">Toma la foto o el pantallazo con la cámara del celular y luego escógelo en «Foto de la galería». Si «Cámara» muestra «memoria insuficiente», usa la galería.</span>'}${(FT[p.id]||[]).map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}${(FT[p.id]||[]).length?`<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button><button type="button" data-act="fdel" data-id="${esc(p.id)}">🗑 Borrar última</button>`:""}</div>
   ${OFI&&s.e==="Entregado"&&partes(s,m)?`<div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="v" data-v="1" class="${s.v?"on":""}">✔ Verificado en oficina</button></div>`:""}
   ${ult?`<div class="hist">↺ ${esc(ult.t)} · ${esc(ult.m)}${s.h.length>1?` (${esc(s.h.length)} cambios)`:""}</div>`:""}</div>`}).join("");
- $("sum").innerHTML=`<div><b>${r.ent}/${r.n}</b><span>Entregados</span></div><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
+ $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
+ <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
  <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
  <div><b>${r.ent} × ${fmt(PAGO_DOM)}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":"Efectivo a entregar (ya descontado)"}</span></div>
- <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div>
- <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p>`;
+ <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div></div>
+ <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>`;
  enlace(r);
 }
 function enlace(r){const ps=DATA[g].pedidos;const l=[];
@@ -285,6 +286,22 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest("input
   const s=st[id]=st[id]||{h:[]};addH(s,hora(),"Foto tomada ("+l.length+")");save()}
  catch(e){alert("No se pudo leer la foto. Intenta de nuevo.")}
  draw()});
+// ---- Arrastrar tarjetas para cambiar el orden ----
+(function(){let card=null,y0=0,list=null;
+ document.addEventListener("pointerdown",ev=>{const gp=ev.target.closest(".grip");if(!gp)return;card=gp.closest(".card");if(!card)return;
+  ev.preventDefault();list=card.parentNode;y0=ev.clientY;card.classList.add("drag");try{gp.setPointerCapture(ev.pointerId)}catch(e){}if(navigator.vibrate)navigator.vibrate(15)});
+ document.addEventListener("pointermove",ev=>{if(!card)return;ev.preventDefault();let dy=ev.clientY-y0;
+  const prev=card.previousElementSibling,next=card.nextElementSibling;
+  if(next&&next.dataset.card&&dy>next.offsetHeight/2){list.insertBefore(next,card);y0+=next.offsetHeight+8;dy=ev.clientY-y0}
+  else if(prev&&prev.dataset.card&&dy<-prev.offsetHeight/2){list.insertBefore(card,prev);y0-=prev.offsetHeight+8;dy=ev.clientY-y0}
+  card.style.transform=`translateY(${dy}px) scale(1.03)`;
+  if(ev.clientY<60)scrollBy(0,-12);else if(ev.clientY>innerHeight-60)scrollBy(0,12)},{passive:false});
+ const fin=()=>{if(!card)return;card.classList.remove("drag");card.style.transform="";
+  const ids=[...list.querySelectorAll("[data-card]")].map(c=>c.dataset.card);card=null;
+  const base=DATA[g].pedidos.map(p=>p.id);
+  if(ids.join()!==ordenados().map(p=>p.id).join()){try{localStorage.setItem(kOrd(),JSON.stringify(ids))}catch(e){alert("No se pudo guardar el orden en este celular.")}}
+  draw()};
+ document.addEventListener("pointerup",fin);document.addEventListener("pointercancel",fin)})();
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts");if(!b)return;
  if(b.id==="rs"){pedirReset();return}
  if(b.id==="fts"){compartir(DATA[g].pedidos.map(p=>p.id));return}
@@ -292,8 +309,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(act==="revok"){$("rev").hidden=true;return}
  if(act==="vercopia"){verCopia();return}
  if(act==="restaurar"){restaurar();return}
- if(act==="up"||act==="down"){mover(b.dataset.id,act==="up"?-1:1);return}
- if(act==="ordreset"){if(confirm("¿Volver al orden original de la oficina?")){try{localStorage.removeItem(kOrd())}catch(e){}draw()}return}
+  if(act==="ordreset"){if(confirm("¿Volver al orden original de la oficina?")){try{localStorage.removeItem(kOrd())}catch(e){}draw()}return}
  if(act==="fsend"){compartir([b.dataset.id]);return}
  if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
  if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
