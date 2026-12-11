@@ -44,6 +44,7 @@ footer button,footer a{display:block;text-align:center;text-decoration:none;bord
 <div id="aviso" class="aviso" hidden></div><div id="err" class="aviso mal" hidden></div><div id="conf" class="aviso" hidden></div><div id="rev" class="aviso" hidden></div>
 <div class="sum" id="sum"></div><div id="gs" class="gs"></div><div id="list"></div>
 <footer><a class="wa" id="wa" href="#" rel="noopener">📲 Enviar resumen por WhatsApp</a>
+<button type="button" class="wa2" id="cpy">📋 Copiar resumen (para pegarlo en WhatsApp)</button>
 <button type="button" class="wa2" id="fts">📤 Enviar todas las fotos de esta ruta</button>
 <button type="button" class="rs" id="rs">Reiniciar marcas</button>
 <div class="firma">Sistema desarrollado por Jorge · ZionQuant<br>Uso exclusivo de Mookamariel · Confía Envíos · © 2026<br>Uso interno: no reenviar. Contiene datos personales (Ley 1581 de 2012). No reenvíes este enlace.</div></footer>
@@ -241,7 +242,14 @@ function draw(){
 function enlace(r){const ps=DATA[g].pedidos;const l=[];
  ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":fmt(p.monto)}`)});
  const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo: ${fmt(r.ef)}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
- $("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
+ RESUMEN=t;$("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
+let RESUMEN="";
+// En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
+$("wa").addEventListener("click",async ev=>{if(!navigator.share||!RESUMEN)return;ev.preventDefault();
+ try{await navigator.share({text:RESUMEN})}catch(e){if(!e||e.name!=="AbortError")location.href=$("wa").href}});
+$("cpy").addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(RESUMEN);ok=true}catch(e){}
+ if(!ok){const t=document.createElement("textarea");t.value=RESUMEN;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();t.setSelectionRange(0,RESUMEN.length);try{ok=document.execCommand("copy")}catch(e){}t.remove()}
+ alert(ok?"✅ Resumen copiado. Abre WhatsApp, entra al grupo y pégalo.":"No se pudo copiar. Toma pantallazo del resumen y envíalo.")});
 // ---- Panel de revisión y recuperación del respaldo ----
 function revision(){const b=$("rev");if(!rev.length){b.hidden=true;return}b.hidden=false;
  const copia=revOk?"Quedó una copia de las marcas originales en este equipo (comprobada).":"⚠ NO se pudo guardar la copia de las marcas originales: no borres nada y avisa a la oficina.";
