@@ -16,7 +16,7 @@ header h1{font-size:17px;margin:0}header small{color:#f4c16b}
 .card.Entregado{border-color:var(--ok);opacity:.75}.card.No{border-color:var(--warn)}.card.Devuelto{border-color:var(--bad)}
 .top{display:flex;gap:10px;align-items:flex-start}.num{background:var(--oro);color:#fff;border-radius:50%;min-width:34px;height:34px;display:grid;place-items:center;font-weight:800}
 .top .info{flex:1}.top .info b{font-size:15px}.dir{font-size:13px;color:var(--mut)}.nota{color:var(--rosa);font-weight:600;font-size:13px}.desc{color:#1565c0;font-weight:600;font-size:13px}.conf{color:#2e7d32;font-weight:700;font-size:13px}.noconf{color:#c62828;font-weight:700;font-size:13px}
-.grip{flex:none;font-size:26px;line-height:34px;padding:0 6px;color:var(--mut);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.card.drag{position:relative;z-index:9;box-shadow:0 12px 30px #0006;transform:scale(1.03);transition:none;opacity:.97}.card{transition:transform .15s}
+.shr{background:#1a73e8!important}.grip{flex:none;-webkit-touch-callout:none;font-size:26px;line-height:34px;padding:0 6px;color:var(--mut);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.card.drag{position:relative;z-index:9;box-shadow:0 12px 30px #0006;transform:scale(1.03);transition:none;opacity:.97}.card{transition:transform .15s}
 .monto{font-weight:800;font-size:16px;color:var(--rosa);white-space:nowrap}
 .acts{display:flex;gap:6px;margin:8px 0}.acts a{flex:1;text-align:center;text-decoration:none;font-size:13px;padding:7px;border-radius:8px;background:#f1e3ea;color:#2a0f1f;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -47,6 +47,7 @@ footer button,footer a{display:block;text-align:center;text-decoration:none;bord
 <footer><a class="wa" id="wa" href="#" rel="noopener">📲 Enviar resumen por WhatsApp</a>
 <button type="button" class="wa2" id="cpy">📋 Copiar resumen (para pegarlo en WhatsApp)</button>
 <button type="button" class="wa2" id="fts">📤 Enviar todas las fotos de esta ruta</button>
+<button type="button" class="wa2 shr" id="shr">🔗 Compartir esta ruta</button>
 <button type="button" class="rs" id="rs">Reiniciar marcas</button>
 <div class="firma">Sistema desarrollado por Jorge · ZionQuant<br>Uso exclusivo de Mookamariel · Confía Envíos · © 2026<br>Uso interno: no reenviar. Contiene datos personales (Ley 1581 de 2012). No reenvíes este enlace.</div></footer>
 <script>
@@ -254,6 +255,9 @@ let RESUMEN="";
 // En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
 $("wa").addEventListener("click",async ev=>{if(!navigator.share||!RESUMEN)return;ev.preventDefault();
  try{await navigator.share({text:RESUMEN})}catch(e){if(!e||e.name!=="AbortError")location.href=$("wa").href}});
+$("shr").addEventListener("click",async()=>{const url=location.href,t="Ruta "+DATA[g].ruta+" · "+DATA[g].dom+" · "+FECHA;
+ if(navigator.share){try{await navigator.share({title:t,text:t,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(url);alert("Enlace copiado. Pégalo en WhatsApp.")}catch(e){prompt("Copia este enlace:",url)}});
 $("cpy").addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(RESUMEN);ok=true}catch(e){}
  if(!ok){const t=document.createElement("textarea");t.value=RESUMEN;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();t.setSelectionRange(0,RESUMEN.length);try{ok=document.execCommand("copy")}catch(e){}t.remove()}
  alert(ok?"✅ Resumen copiado. Abre WhatsApp, entra al grupo y pégalo.":"No se pudo copiar. Toma pantallazo del resumen y envíalo.")});
@@ -301,6 +305,8 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest("input
   const base=DATA[g].pedidos.map(p=>p.id);
   if(ids.join()!==ordenados().map(p=>p.id).join()){try{localStorage.setItem(kOrd(),JSON.stringify(ids))}catch(e){alert("No se pudo guardar el orden en este celular.")}}
   draw()};
+ document.addEventListener("touchmove",ev=>{if(card)ev.preventDefault()},{passive:false});
+ document.addEventListener("touchstart",ev=>{if(ev.target.closest(".grip"))ev.preventDefault()},{passive:false});
  document.addEventListener("pointerup",fin);document.addEventListener("pointercancel",fin)})();
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts");if(!b)return;
  if(b.id==="rs"){pedirReset();return}
