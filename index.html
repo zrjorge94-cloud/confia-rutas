@@ -341,10 +341,17 @@ revision();draw();
 (function(){
 function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function msg(t){document.getElementById("list").innerHTML='<p class="vacio">'+t+'</p>'}
-const h=location.hash.slice(1);
-if(!h){msg("Este enlace no trae ruta. Pide el enlace del día a la oficina.");return}
+const h0=location.hash.slice(1);
+if(!h0){msg("Este enlace no trae ruta. Pide el enlace del día a la oficina.");return}
 if(typeof DecompressionStream==="undefined"){msg("Este navegador es muy viejo. Actualiza el celular o abre el enlace en Chrome.");return}
-new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
+const fijo=h0.indexOf("k=")===0;
+let traer=Promise.resolve(h0);
+if(fijo){const q=new URLSearchParams(h0);const k=q.get("k"),u=q.get("u");
+ if(!k||!u){msg("El enlace fijo está incompleto. Pide que te lo reenvíen.");return}
+ msg("Cargando la ruta del día…");
+ traer=fetch("https://script.google.com/macros/s/"+encodeURIComponent(u)+"/exec?k="+encodeURIComponent(k),{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();
+  if(!t||t.indexOf("ERR")===0)throw new Error(t||"vacio");return t})}
+traer.then(h=>new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
  const P=JSON.parse(t);
  const c=new Date(P.i+"T23:59:59");c.setDate(c.getDate()+1);
  if(new Date()>c){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf("ctl3_"+P.i)===0)localStorage.removeItem(k)}}catch(e){}
@@ -353,7 +360,11 @@ new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("de
   p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
   for(const k of ["notas","descripcion","confirmacion","localidad"])if(p[k]==null)p[k]=""}
  document.getElementById("fch").textContent=P.f;document.title="Control de rutas "+P.f;
+ if(fijo){const lv="fijo_ver_"+P.i+"_"+P.a;let prev=null;try{prev=localStorage.getItem(lv);localStorage.setItem(lv,P.v||"")}catch(e){}
+  setTimeout(()=>{const b=document.createElement("div");b.style.cssText="position:sticky;top:0;z-index:9;background:#5b2a45;color:#fff;padding:8px 10px;font-size:13px;font-weight:700;text-align:center";
+   b.innerHTML=(prev&&P.v&&prev!==P.v?"🔔 La oficina CAMBIÓ tu ruta ("+P.v+"). Revisa el orden. ":"Ruta al día"+(P.v?" ("+P.v+")":"")+". ")+'<button type="button" style="margin-left:6px;border:0;border-radius:8px;padding:4px 10px;font-weight:700" onclick="location.reload()">🔄 Buscar cambios</button>';
+   document.body.insertBefore(b,document.body.firstChild)},0)}
  window.__P=P;window.__arranca();
-}).catch(()=>msg("El enlace está incompleto o dañado. Pide que te lo reenvíen completo."));
+})).catch(e=>msg(fijo?"No se pudo cargar la ruta (¿sin internet o todavía no hay ruta de hoy?). Recarga en un momento o avisa a la oficina.":"El enlace está incompleto o dañado. Pide que te lo reenvíen completo."));
 })();
 </script></body></html>
