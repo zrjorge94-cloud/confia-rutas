@@ -139,6 +139,7 @@ function validar(raw,legado){const out={},r=[];
   const n={h:Array.isArray(s.h)?s.h.filter(x=>x&&typeof x==="object").slice(-HMAX).map(x=>({t:String(x.t||"").slice(0,40),m:String(x.m||"").slice(0,200)})):[]};
   if(s.e!==undefined){if(EST.includes(s.e))n.e=s.e;else r.push({k,m:"Estado no válido «"+String(s.e).slice(0,30)+"» (no se cuenta)"})}
   if(n.e&&typeof s.te==="string")n.te=s.te.slice(0,20);
+  if(typeof s.ob==="string"&&s.ob.trim()&&(n.e==="Devuelto"||n.e==="No contesta"))n.ob=s.ob.trim().slice(0,120);  // el motivo se conserva al abrir
   if(s.p!==undefined){
    if(!PAG.includes(s.p))r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
    else if(n.e!=="Entregado"){r.push({k,m:"Tenía pago "+s.p+" sin estar Entregado: el pago no se cuenta"});addH(n,hora(),"Pago "+s.p+" no contado al abrir: el pedido no estaba Entregado")}
@@ -234,9 +235,9 @@ function draw(){
   <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
   ${s.e==="Entregado"?`<div class="lbl">¿Cómo pagó?</div><div class="row">${botones(p.id,"p",PAG,s.p)}</div>`:""}
   ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&m!==null&&s.pe<m?" ("+esc(fmt(m-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
-  ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):""}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
+  ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
   ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ Entregado sin método de pago: márcalo para que cuadre</div>':""}
-  ${(s.e==="Devuelto"||s.e==="No contesta")&&!s.ob?'<div class="alerta">⚠ Falta el motivo: escríbelo o escógelo arriba</div>':""}
+  ${(s.e==="Devuelto"||s.e==="No contesta")&&!s.ob&&!borr()[p.id]?'<div class="alerta">⚠ Falta el motivo: escríbelo o escógelo arriba</div>':""}
   ${s.e==="Entregado"&&partes(s,m)&&partes(s,m).some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length?'<div class="alerta">📸 Pago digital: sube la FOTO del comprobante (valor, fecha y a quién se pagó)</div>':""}
   <div class="fotos">${(FT[p.id]||[]).length<FMAX?`<label class="cam gal">🖼️ Foto de la galería<input type="file" accept="image/*" data-foto="${esc(p.id)}"></label><label class="cam">📷 Cámara<input type="file" accept="image/*" capture="environment" data-foto="${esc(p.id)}"></label>`:""}${(FT[p.id]||[]).length?"":'<span class="tip">Toma la foto o el pantallazo con la cámara del celular y luego escógelo en «Foto de la galería». Si «Cámara» muestra «memoria insuficiente», usa la galería.</span>'}${(FT[p.id]||[]).map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}${(FT[p.id]||[]).length?`<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button><button type="button" data-act="fdel" data-id="${esc(p.id)}">🗑 Borrar última</button>`:""}</div>
   ${OFI&&s.e==="Entregado"&&partes(s,m)?`<div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="v" data-v="1" class="${s.v?"on":""}">✔ Verificado en oficina</button></div>`:""}
@@ -325,15 +326,27 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
   if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG:c==="pd"?DIG:c==="v"?["1"]:[]).includes(v))return;
   cambiar(id,c,v)}});
 document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
- if(i.classList.contains("ob")){cambiar(i.dataset.id,"ob",i.value);return}
+ if(i.classList.contains("ob")){limpiarBorr(i.dataset.id);cambiar(i.dataset.id,"ob",i.value);return}
  if(i.value.trim()==="")return;cambiar(i.dataset.id,"pe",i.value)});
 // Otra pestaña con este mismo archivo guardó cambios: se cargan y se avisa (no se sobrescriben).
 window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
 const hoy=new Date(),ini=new Date(FISO+"T00:00:00"),fin=new Date(FISO+"T23:59:59");
 if(hoy>fin){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es del "+FECHA+". Puede estar desactualizado: pide el de hoy y borra este."}
 else if(hoy<ini){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es para el "+FECHA+" y todavía no es ese día. No marques entregas antes de tiempo."}
+// Motivo de devuelto / no contesta: se guarda como BORRADOR en cada letra que se escribe, para que no se pierda
+// si el domiciliario cambia de app, refresca o cierra antes de salir del campo. Al volver se confirma solo.
+const KD=KEY+"_borr";
+function borr(){try{return JSON.parse(localStorage.getItem(KD)||"{}")||{}}catch(e){return{}}}
+function limpiarBorr(id){try{const d=borr();delete d[id];localStorage.setItem(KD,JSON.stringify(d))}catch(e){}}
+function confirmarBorr(){const d=borr();let hubo=false;
+ Object.keys(d).forEach(id=>{const s=st[id];if(PEDIDOS[id]&&s&&(s.e==="Devuelto"||s.e==="No contesta")){const v=String(d[id]||"").trim();limpiarBorr(id);if(v&&v!==(s.ob||"")){cambiar(id,"ob",v);hubo=true}}else{limpiarBorr(id)}});return hubo}
+document.addEventListener("input",ev=>{const i=ev.target.closest("input.ob");if(!i||!PEDIDOS[i.dataset.id])return;
+ try{const d=borr();d[i.dataset.id]=i.value.slice(0,120);localStorage.setItem(KD,JSON.stringify(d))}catch(e){}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)confirmarBorr()});
+window.addEventListener("pagehide",()=>{confirmarBorr()});
 const legado=cargar();
 if(legado&&Object.keys(st).length)save();   // copia las marcas anteriores (ctl2_) a la clave de este archivo; el original no se toca
+setTimeout(confirmarBorr,0);
 revision();draw();
 };
 </script><script>
