@@ -25,6 +25,7 @@ header h1{font-size:17px;margin:0}header small{color:#f4c16b}
 .row.est button.on[data-v=Entregado]{background:var(--ok);border-color:var(--ok)}
 .row.est button.on[data-v="No contesta"]{background:var(--warn);border-color:var(--warn)}
 .row.est button.on[data-v=Devuelto]{background:var(--bad);border-color:var(--bad)}
+.row.est button.on[data-v="No confirmado"]{background:#6b6b6b;border-color:#6b6b6b}
 .lbl{font-size:11px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
 footer{padding:12px 16px 40px;display:grid;gap:8px}
 footer button,footer a{display:block;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700}
@@ -80,7 +81,7 @@ async function compartir(ids){const files=[],txt=[];
  const data={files,text:"📷 "+DATA[g].dom+" · "+FECHA+"\n"+txt.join("\n")};
  if(!(navigator.canShare&&navigator.canShare({files}))){alert("Este navegador no deja compartir fotos desde el archivo. Ábrelo en Chrome (Android) o Safari (iPhone).");return}
  try{await navigator.share(data)}catch(e){if(e&&e.name!=="AbortError")alert("No se pudo compartir: "+e.message)}}
-const PAG=["Efectivo","QR","Nequi","Daviplata","Mixto"], DIG=["QR","Nequi","Daviplata"], EST=["Entregado","No contesta","Devuelto"];
+const PAG=["Efectivo","QR","Nequi","Daviplata","Mixto"], DIG=["QR","Nequi","Daviplata"], EST=["Entregado","No contesta","Devuelto","No confirmado"];
 const $=id=>document.getElementById(id);
 const ESC={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>ESC[c]);
@@ -204,6 +205,7 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
  ps.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),et=(p.parada||"-")+". "+p.cliente;
   if(m===null){r.inv++;r.falt.push(et+": monto inválido")}
   if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
+  if(s.e==="No confirmado"){r.nconf=(r.nconf||0)+1;return}
   if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");return}
   if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");return}
   r.ent++;
@@ -244,7 +246,7 @@ function draw(){
   ${ult?`<div class="hist">↺ ${esc(ult.t)} · ${esc(ult.m)}${s.h.length>1?` (${esc(s.h.length)} cambios)`:""}</div>`:""}</div>`}).join("");
  $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
  <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
- <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
+ <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
  <div><b>${r.ent} × ${fmt(PAGO_DOM)}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":"Efectivo a entregar (ya descontado)"}</span></div>
  <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div></div>
  <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>`;
