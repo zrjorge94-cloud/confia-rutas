@@ -25,6 +25,7 @@ header h1{font-size:17px;margin:0}header small{color:#f4c16b}
 .row.est button.on[data-v=Entregado]{background:var(--ok);border-color:var(--ok)}
 .row.est button.on[data-v="No contesta"]{background:var(--warn);border-color:var(--warn)}
 .row.est button.on[data-v=Devuelto]{background:var(--bad);border-color:var(--bad)}
+.dudaf{display:inline-block;background:#fff3cd;color:#8a5a00;border:1.5px solid #e0a800;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;margin:4px 0}
 .row.est button.on[data-v="No confirmado"]{background:#6b6b6b;border-color:#6b6b6b}
 .lbl{font-size:11px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
 footer{padding:12px 16px 40px;display:grid;gap:8px}
@@ -230,7 +231,7 @@ function draw(){
   const a=(ok,href,txt,ext)=>ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${esc(txt)}</a>`:`<a class="off" aria-disabled="true">${esc(txt)}</a>`;
   const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
   return `<div class="card ${esc((s.e||"").split(" ")[0])}" data-card="${esc(p.id)}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="grip" aria-label="Mantén presionado y arrastra para cambiar el orden">⠿</div>
-  <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
+  <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${/confirmar/i.test(p.notas||"")?`<div class="dudaf">❓ POR CONFIRMAR</div>`:""}${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
   <div class="monto">${m===null?"¿?":m===0?"0 cobro":fmt(m)}</div></div>${s.e&&s.te?`<div class="desc">⏱ ${esc(s.e)} a las ${esc(s.te)}</div>`:""}
   <div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>
   <div class="acts">${a(telOk,"tel:"+tel,"📞 Llamar")}${a(telOk,"https://wa.me/57"+tel,"💬 WhatsApp",ext)}${a(maps,maps,"🗺️ Maps",ext)}${a(waze,waze,"🚗 Waze",ext)}</div>
