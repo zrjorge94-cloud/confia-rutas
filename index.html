@@ -28,6 +28,7 @@ header h1{font-size:17px;margin:0}.marca{display:flex;align-items:center;gap:12p
 .row.est button.on[data-v=Devuelto]{background:var(--bad);border-color:var(--bad)}
 .dudaf{display:inline-block;background:#fff3cd;color:#8a5a00;border:1.5px solid #e0a800;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;margin:4px 0}
 .row.est button.on[data-v="No confirmado"]{background:#6b6b6b;border-color:#6b6b6b}
+.dudas{margin:10px 16px 4px;padding:10px;border-radius:10px;background:#fff3cd;color:#5c3c00;border:1.5px solid #e0a800;font-size:14px}.dudas button{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 10px;border:1px solid #e0a800;border-radius:8px;background:#fff;color:#1a1a1c;font:inherit}.dudas button span{display:block;font-size:13px;color:#7a5200;margin-top:2px}[data-card]{scroll-margin-top:150px}@media print{.dudas{display:none}}
 .lbl{font-size:11px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
 footer{padding:12px 16px 40px;display:grid;gap:8px}
 .fin footer [hidden],footer [hidden]{display:none!important}
@@ -271,11 +272,14 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
 let g=GRUPOS[0];
 function tabs(){$("tabs").innerHTML=GRUPOS.map((r,i)=>`<button type="button" data-act="tab" data-i="${i}" class="${r===g?"on":""}">${esc(DATA[r].dom)} · ${esc(DATA[r].ruta)}</button>`).join("")}
 function botones(id,campo,lista,actual,off){return lista.map(v=>`<button type="button" data-act="set" data-id="${esc(id)}" data-c="${esc(campo)}" data-v="${esc(v)}" class="${actual===v?"on":""}"${off?" disabled":""}>${esc(v)}</button>`).join("")}
+// Paradas abiertas con un dato por confirmar: se listan arriba para resolverlas antes de salir.
+function porConfirmar(ps){return ps.filter(p=>{const e=(st[p.id]||{}).e;return e==="No confirmado"||(!e&&/confirmar/i.test(p.notas||""))})}
 function draw(){
  if(!g){$("list").innerHTML='<p class="vacio">No hay pedidos en este archivo.</p>';return}
  tabs();const ps=ordenados(),r=calc(ps);
  const tr=VENC?[]:tramos(ps);
- $("list").innerHTML=(tr.length?`<div class="ruta"><div class="lbl">🗺️ Ruta completa en Google Maps (en orden, sin las ya entregadas)</div><div class="acts">${tr.map((t,i)=>`<a href="${esc(t.url)}"${' target="_blank" rel="noopener noreferrer"'}>${tr.length>1?"Tramo "+(i+1)+": ":""}${t.n>1?"paradas "+esc(t.de)+" a "+esc(t.a)+" ("+t.n+")":"parada "+esc(t.de)}</a>`).join("")}</div>${tr.length>1?'<div class="det">Al terminar un tramo, abre el siguiente. Maps sale desde donde estés.</div>':""}</div>`:"")+(!VENC&&ordenPropio()?'<div class="det">↕ Estás usando tu propio orden. <button type="button" data-act="ordreset">Volver al orden original</button></div>':'')+`<div class="pr prt">Ruta ${esc(DATA[g].ruta)} · ${esc(DATA[g].dom)} · ${esc(FECHA)}</div>`+ps.map(p=>{const s=st[p.id]||{},m=num(p.monto);
+ const du=VENC?[]:porConfirmar(ps);
+ $("list").innerHTML=(du.length?`<div class="dudas"><b>❓ ${du.length} parada${du.length>1?"s":""} por confirmar</b>${du.map(p=>`<button type="button" data-act="ir" data-id="${esc(p.id)}"><b>${esc(p._pos)}. ${esc(p.cliente)} · ${num(p.monto)===null?"¿?":esc(fmt(p.monto))}</b><span>${esc(p.notas||"Marcada como No confirmado")}</span></button>`).join("")}</div>`:"")+(tr.length?`<div class="ruta"><div class="lbl">🗺️ Ruta completa en Google Maps (en orden, sin las ya entregadas)</div><div class="acts">${tr.map((t,i)=>`<a href="${esc(t.url)}"${' target="_blank" rel="noopener noreferrer"'}>${tr.length>1?"Tramo "+(i+1)+": ":""}${t.n>1?"paradas "+esc(t.de)+" a "+esc(t.a)+" ("+t.n+")":"parada "+esc(t.de)}</a>`).join("")}</div>${tr.length>1?'<div class="det">Al terminar un tramo, abre el siguiente. Maps sale desde donde estés.</div>':""}</div>`:"")+(!VENC&&ordenPropio()?'<div class="det">↕ Estás usando tu propio orden. <button type="button" data-act="ordreset">Volver al orden original</button></div>':'')+`<div class="pr prt">Ruta ${esc(DATA[g].ruta)} · ${esc(DATA[g].dom)} · ${esc(FECHA)}</div>`+ps.map(p=>{const s=st[p.id]||{},m=num(p.monto);
   const tel=String(p.telefono||"").replace(/\D/g,""),telOk=/^3\d{9}$/.test(tel);
   const maps=mapsUrl(p),waze=wazeUrl(p),ext=1;
   const a=(ok,href,txt,ext)=>ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${esc(txt)}</a>`:`<a class="off" aria-disabled="true">${esc(txt)}</a>`;
@@ -375,6 +379,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(b.id==="bor"){borrarVencida();return}
  if(b.id==="fts"){compartir(DATA[g].pedidos.map(p=>p.id));return}
  const act=b.dataset.act;
+ if(act==="ir"){const c=[...document.querySelectorAll("[data-card]")].find(x=>x.dataset.card===b.dataset.id);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(act==="revok"){$("rev").hidden=true;return}
  if(act==="vercopia"){verCopia();return}
  if(act==="restaurar"){restaurar();return}
