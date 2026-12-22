@@ -94,6 +94,7 @@ const wazeUrl=p=>okUrl(p.waze);
 // Ruta completa: Google Maps acepta destino + 9 paradas intermedias por enlace, así que se parte en tramos de 10.
 // Se saltan las paradas ya Entregadas o Devueltas. Waze no admite varias paradas en un enlace.
 const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
+const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
 const TRAMO=9, ORIGEN=P_.o||"";
 function tramos(ps){const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
  for(let i=0;i<q.length;i+=TRAMO){const t=q.slice(i,i+TRAMO),dst=t[t.length-1],via=t.slice(0,-1);
@@ -164,6 +165,34 @@ function cargar(){
  // Sin copia comprobada no se sobrescriben las marcas originales.
  bloqueo=rev.length>0&&!revOk;
  return legado}
+// ---- Pedido corregido por la oficina: su id cambia, pero las marcas y fotos pasan al pedido corregido ----
+// Se guarda una huella (no los datos) de cada campo. Solo se pasa si coinciden 2 o más campos, incluido nombre o teléfono, y hay una única pareja.
+const KHUE=KEY+"_huellas";
+function huella(p){const h=(t,l)=>{t=String(t==null?"":t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");if(!t)return"";
+  let a=5381,b=52711;for(const c of l+t){const x=c.codePointAt(0);a=(a*33^x)>>>0;b=(b*31+x)>>>0}return a.toString(36)+b.toString(36)};
+ return[h(p.cliente,"c"),h(p.telefono,"t"),h(p.direccion,"d"),h(p.monto,"m")]}
+function parecido(a,b){const q=a.map((x,i)=>!!x&&x===b[i]);return(q[0]||q[1])&&q.filter(Boolean).length>=2}
+function objeto(k){try{const x=JSON.parse(localStorage.getItem(k)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}}
+function migrar(){const hue=objeto(KHUE),crudo=leer(KEY).v||"",todo=objeto(KEY),d=todo.d&&typeof todo.d==="object"&&!Array.isArray(todo.d)?todo.d:{};
+ const viejos=Object.keys(hue).filter(k=>!PEDIDOS[k]&&Array.isArray(hue[k])),libres=Object.keys(PEDIDOS).filter(k=>!hue[k]&&!d[k]&&!FT[k]);
+ const cand=viejos.map(v=>[v,libres.filter(n=>parecido(hue[v],huella(PEDIDOS[n])))]);
+ const pares=cand.filter(([,l])=>l.length===1&&cand.filter(([,m])=>m.includes(l[0])).length===1).map(([v,l])=>[v,l[0]]);
+ const conMarca=pares.filter(([v])=>d[v]||FT[v]);let revisar=0,ok=true;
+ if(conMarca.length)ok=respaldar("pedido corregido por la oficina",crudo,[]);
+ if(ok&&pares.length){
+  conMarca.forEach(([v,n])=>{const s=d[v];if(!s||typeof s!=="object")return;delete d[v];d[n]=s;if(!Array.isArray(s.h))s.h=[];
+   const cambio=hue[v][3]!==huella(PEDIDOS[n])[3];if(cambio){revisar++;delete s.v}
+   addH(s,hora(),"La oficina corrigió el pedido: se conservaron las marcas"+(cambio?". Cambió el valor: revisar el pago":""))});
+  if(conMarca.some(([,n])=>d[n])){ok=escribir(KEY,JSON.stringify(Object.assign(todo,{_v:(Number(todo._v)||0)+1,d})))}
+  if(ok){const fotos=conMarca.filter(([v])=>FT[v]);fotos.forEach(([v,n])=>{FT[n]=FT[v];delete FT[v]});if(fotos.length)guardarFotos();
+   const pasa=new Map(pares);
+   GRUPOS.forEach(x=>{const k=KEY+"_orden_"+x;try{const o=JSON.parse(localStorage.getItem(k)||"null");if(Array.isArray(o))localStorage.setItem(k,JSON.stringify(o.map(i=>pasa.get(i)||i)))}catch(e){}});
+   const kb=KEY+"_borr",b=objeto(kb);if(pares.some(([v])=>b[v])){pares.forEach(([v,n])=>{if(b[v]){b[n]=b[v];delete b[v]}});escribir(kb,JSON.stringify(b))}}}
+ if(!ok)return"";
+ const nue={};Object.keys(PEDIDOS).forEach(k=>nue[k]=huella(PEDIDOS[k]));
+ viejos.forEach(k=>{if((d[k]||FT[k])&&!pares.some(([v])=>v===k))nue[k]=hue[k]});
+ escribir(KHUE,JSON.stringify(nue));
+ return conMarca.length?"ℹ La oficina corrigió "+conMarca.length+" pedido(s) que ya tenías marcado(s). Se conservaron las marcas y las fotos."+(revisar?" En "+revisar+" cambió el valor: revisa el pago.":""):""}
 function respaldos(){const r=leer(KREV);if(!r.ok||!r.v)return[];try{const l=JSON.parse(r.v);return Array.isArray(l)?l:[]}catch(e){return[]}}
 function respaldar(motivo,crudo,hallazgos){const l=respaldos();
  l.push({motivo,fecha:new Date().toISOString(),original:crudo,hallazgos:hallazgos||[]});
@@ -206,7 +235,7 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
  ps.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),et=(p.parada||"-")+". "+p.cliente;
   if(m===null){r.inv++;r.falt.push(et+": monto inválido")}
   if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
-  if(s.e==="No confirmado"){r.nconf=(r.nconf||0)+1;return}
+  if(s.e==="No confirmado"){r.nconf=(r.nconf||0)+1;r.falt.push(et+": NO CONFIRMADO, falta resolver");return}
   if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");return}
   if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");return}
   r.ent++;
@@ -214,7 +243,7 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
   if(m===null)return;
   const pt=partes(s,m);if(!pt){r.sinp++;r.sinpM+=m;r.falt.push(et+": pago dividido incompleto");return}
   pt.forEach(([k,v])=>{r.m[k]+=v});if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length){r.sinf=(r.sinf||0)+1;r.falt.push(et+": pago digital SIN foto del comprobante")}r.reg+=m;if(s.v)r.conc+=m;else if(OFI)r.falt.push(et+": falta verificar en oficina")});
- r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;r.pagoDom=r.ent*PAGO_DOM;r.entregar=r.ef-r.pagoDom;
+ r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;r.pagoDom=r.ent*pagoDe();r.entregar=r.ef-r.pagoDom;
  r.pc=r.reg-r.conc+r.sinpM;
  r.ok=OFI&&r.falt.length===0&&r.pc===0;
  return r}
@@ -231,7 +260,7 @@ function draw(){
   const a=(ok,href,txt,ext)=>ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${esc(txt)}</a>`:`<a class="off" aria-disabled="true">${esc(txt)}</a>`;
   const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
   return `<div class="card ${esc((s.e||"").split(" ")[0])}" data-card="${esc(p.id)}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="grip" aria-label="Mantén presionado y arrastra para cambiar el orden">⠿</div>
-  <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${/confirmar/i.test(p.notas||"")?`<div class="dudaf">❓ POR CONFIRMAR</div>`:""}${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
+  <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${p.barrio||p.localidad?`<div class="desc">📍 ${esc([p.barrio,p.localidad].filter(Boolean).join(" · "))}</div>`:""}${/confirmar/i.test(p.notas||"")?`<div class="dudaf">❓ POR CONFIRMAR</div>`:""}${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
   <div class="monto">${m===null?"¿?":m===0?"0 cobro":fmt(m)}</div></div>${s.e&&s.te?`<div class="desc">⏱ ${esc(s.e)} a las ${esc(s.te)}</div>`:""}
   <div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>
   <div class="acts">${a(telOk,"tel:"+tel,"📞 Llamar")}${a(telOk,"https://wa.me/57"+tel,"💬 WhatsApp",ext)}${a(maps,maps,"🗺️ Maps",ext)}${a(waze,waze,"🚗 Waze",ext)}</div>
@@ -248,14 +277,14 @@ function draw(){
  $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
  <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
  <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
- <div><b>${r.ent} × ${fmt(PAGO_DOM)}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":"Efectivo a entregar (ya descontado)"}</span></div>
+ <div><b>${pagoDe()?r.ent+" × "+fmt(pagoDe()):"No cobra"}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":pagoDe()?"Efectivo a entregar (ya descontado)":"Efectivo a entregar"}</span></div>
  <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div></div>
  <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>`;
  enlace(r);
 }
 function enlace(r){const ps=DATA[g].pedidos;const l=[];
  ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
- const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${r.ent} entregados × ${fmt(PAGO_DOM)} = ${fmt(r.pagoDom)}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
+ const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?r.ent+" entregados × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
  RESUMEN=t;$("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
 let RESUMEN="";
 // En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
@@ -347,9 +376,11 @@ document.addEventListener("input",ev=>{const i=ev.target.closest("input.ob");if(
  try{const d=borr();d[i.dataset.id]=i.value.slice(0,120);localStorage.setItem(KD,JSON.stringify(d))}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)confirmarBorr()});
 window.addEventListener("pagehide",()=>{confirmarBorr()});
+const avisoCorr=migrar();
 const legado=cargar();
 if(legado&&Object.keys(st).length)save();   // copia las marcas anteriores (ctl2_) a la clave de este archivo; el original no se toca
 setTimeout(confirmarBorr,0);
+if(avisoCorr){const c=$("conf");c.hidden=false;c.textContent=avisoCorr}
 revision();draw();
 };
 </script><script>
@@ -374,7 +405,7 @@ traer.then(h=>new Response(new Blob([b64(h)]).stream().pipeThrough(new Decompres
   msg("⛔ Esta ruta ya caducó. Pide el enlace nuevo a la oficina.");return}
  for(const g of Object.values(P.d))for(const p of g.pedidos){const q=encodeURIComponent(p.q||"");
   p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
-  for(const k of ["notas","descripcion","confirmacion","localidad"])if(p[k]==null)p[k]=""}
+  for(const k of ["notas","descripcion","confirmacion","barrio","localidad"])if(p[k]==null)p[k]=""}
  document.getElementById("fch").textContent=P.f;document.title="Control de rutas "+P.f;
  if(fijo){const lv="fijo_ver_"+P.i+"_"+P.a;let prev=null;try{prev=localStorage.getItem(lv);localStorage.setItem(lv,P.v||"")}catch(e){}
   setTimeout(()=>{const b=document.createElement("div");b.style.cssText="position:sticky;top:0;z-index:9;background:#5b2a45;color:#fff;padding:8px 10px;font-size:13px;font-weight:700;text-align:center";
