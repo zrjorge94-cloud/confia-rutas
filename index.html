@@ -30,6 +30,7 @@ header h1{font-size:17px;margin:0}.marca{display:flex;align-items:center;gap:12p
 .row.est button.on[data-v="No confirmado"]{background:#6b6b6b;border-color:#6b6b6b}
 .lbl{font-size:11px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
 footer{padding:12px 16px 40px;display:grid;gap:8px}
+.fin footer [hidden],footer [hidden]{display:none!important}
 footer button,footer a{display:block;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700}
 .firma{text-align:center;font-size:11px;color:var(--mut);margin-top:6px}
 .aviso{margin:10px 16px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a4b00;font-weight:700;font-size:13px}
@@ -51,6 +52,7 @@ footer button,footer a{display:block;text-align:center;text-decoration:none;bord
 <button type="button" class="wa2" id="cpy">📋 Copiar resumen (para pegarlo en WhatsApp)</button>
 <button type="button" class="wa2" id="fts">📤 Enviar todas las fotos de esta ruta</button>
 <button type="button" class="wa2 shr" id="shr">🔗 Compartir esta ruta</button>
+<button type="button" class="rs" id="bor" hidden>🗑 La oficina ya cerró: borrar marcas y fotos de este celular</button>
 <button type="button" class="rs" id="rs">Reiniciar marcas</button>
 <div class="firma">Sistema desarrollado por Jorge · ZionQuant<br>Uso exclusivo de Mookamariel · Confía Envíos · © 2026<br>Uso interno: no reenviar. Contiene datos personales (Ley 1581 de 2012). No reenvíes este enlace.</div></footer>
 <script>
@@ -60,9 +62,11 @@ const P_=window.__P, DATA=P_.d, FECHA=P_.f, FISO=P_.i, MODO=P_.m, ARCH=P_.a;
 // Una clave por archivo: las marcas del TODOS y de cada domiciliario no se mezclan aunque se abran en el mismo equipo.
 const KEY="ctl3_"+FISO+"_"+ARCH, KREV=KEY+"_revision", KOLD="ctl2_"+FISO, HMAX=50;
 const OFI=MODO==="oficina";
+// Ruta vencida (desde 2 días después de la entrega): no deja navegar ni marcar, pero el cuadre y las fotos se pueden recuperar hasta que se borren a mano.
+const VENC=(()=>{const c=new Date(FISO+"T23:59:59");c.setDate(c.getDate()+1);return new Date()>c})();
 // ---- Fotos (QR / comprobantes): se toman con la cámara y quedan en este equipo, comprimidas ----
 const KFOT=KEY+"_fotos", FMAX=3; let FT={};
-try{const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))FT=x}catch(e){FT={}}
+try{const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))Object.keys(x).forEach(k=>{if(Array.isArray(x[k])){const l=x[k].filter(d=>typeof d==="string"&&d.startsWith("data:image/"));if(l.length)FT[k]=l}})}catch(e){FT={}}
 function guardarFotos(){try{localStorage.setItem(KFOT,JSON.stringify(FT));return true}catch(e){return false}}
 // Se lee como data: (la política de seguridad del archivo solo deja mostrar imágenes data:).
 function comprimir(file){return new Promise((ok,mal)=>{const fr=new FileReader();fr.onerror=mal;
@@ -78,7 +82,7 @@ const limpio=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Z
 async function compartir(ids){const files=[],txt=[];
  ids.forEach(id=>{const p=PEDIDOS[id],l=FT[id]||[];if(!p||!l.length)return;const s=st[id]||{};
   l.forEach((d,i)=>files.push(aArchivo(d,"Parada_"+(p.parada||"-")+"_"+limpio(p.cliente)+(l.length>1?"_"+(i+1):"")+".jpg")));
-  txt.push((p.parada||"-")+". "+p.cliente+": "+(s.e||"Pendiente")+(s.p?" ("+pagoTxt(s,num(p.monto))+")":"")+" "+fmt(p.monto))});
+  txt.push((p.parada||"-")+". "+p.cliente+": "+(s.e||"Pendiente")+(s.p?" ("+pagoTxt(s,num(p.monto))+")":"")+" "+fmt(cob(s,num(p.monto))))});
  if(!files.length){alert("No hay fotos para enviar.");return}
  const data={files,text:"📷 "+DATA[g].dom+" · "+FECHA+"\n"+txt.join("\n")};
  if(!(navigator.canShare&&navigator.canShare({files}))){alert("Este navegador no deja compartir fotos desde el archivo. Ábrelo en Chrome (Android) o Safari (iPhone).");return}
@@ -92,11 +96,11 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="M
 // En iPhone la vista previa de WhatsApp/Archivos bloquea los enlaces a pestaña nueva: se abre la app directamente.
 const mapsUrl=p=>okUrl(p.mapa);
 const wazeUrl=p=>okUrl(p.waze);
-// Ruta completa: Google Maps acepta destino + 9 paradas intermedias por enlace, así que se parte en tramos de 10.
+// Ruta completa: en el navegador del celular Google Maps admite 3 paradas intermedias + destino, así que se parte en tramos de 4.
 // Se saltan las paradas ya Entregadas o Devueltas. Waze no admite varias paradas en un enlace.
 const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
 const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
-const TRAMO=9, ORIGEN=P_.o||"";
+const TRAMO=4, ORIGEN=P_.o||"";
 function tramos(ps){const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
  for(let i=0;i<q.length;i+=TRAMO){const t=q.slice(i,i+TRAMO),dst=t[t.length-1],via=t.slice(0,-1);
   // Antes de la primera entrega la ruta sale desde la casa de Maigo; después, desde donde esté el domiciliario.
@@ -108,17 +112,23 @@ function tramos(ps){const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e
  return out}
 // ---- Orden propio del domiciliario (solo en este celular) ----
 function kOrd(){return KEY+"_orden_"+g}
-function ordenados(){const base=DATA[g].pedidos;let o=[];try{o=JSON.parse(localStorage.getItem(kOrd())||"[]")}catch(e){o=[]}
+// Si el orden guardado no es una lista válida, se usa el de la oficina (las marcas van aparte y no se tocan).
+function ordenGuardado(){try{const o=JSON.parse(localStorage.getItem(kOrd())||"null");if(!Array.isArray(o))return null;const l=o.filter(i=>typeof i==="string");return l.length?l:null}catch(e){return null}}
+function ordenados(){const base=DATA[g].pedidos,o=ordenGuardado()||[];
  const pos=new Map(o.map((id,i)=>[id,i]));const ps=base.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e3+base.indexOf(a))-(pos.has(b.id)?pos.get(b.id):1e3+base.indexOf(b)));
  ps.forEach((p,i)=>p._pos=i+1);return ps}
 function mover(id,d){const ps=ordenados(),i=ps.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=ps.length)return;
  [ps[i],ps[j]]=[ps[j],ps[i]];try{localStorage.setItem(kOrd(),JSON.stringify(ps.map(p=>p.id)))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
-function ordenPropio(){try{return !!localStorage.getItem(kOrd())}catch(e){return false}}
+function ordenPropio(){return !!ordenGuardado()}
 const fmt=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-CO");
 // Monto válido: número finito y no negativo. Si no, NO se corrige: se marca y no entra en los totales.
 const num=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
 // Pago dividido (Mixto): parte en efectivo (pe) y el resto digital (pd). Devuelve [[método,valor],...] o null si está incompleto.
-function partes(s,m){if(!s.p)return null;if(s.p!=="Mixto")return m===null?null:[[s.p,m]];
+// Lo cobrado (s.c) se fija al marcar el pago: si la oficina cambia el valor después, el recaudo no se mueve y sale la diferencia.
+const SINC="Sin cobro"; // cierre de los pedidos de $0
+const cob=(s,m)=>s.p&&num(s.c)!==null?s.c:m;
+const dif=(s,m)=>s.p&&m!==null&&num(s.c)!==null?m-s.c:0;
+function partes(s,m){if(!s.p)return null;m=cob(s,m);if(s.p===SINC)return m===0?[]:null;if(s.p!=="Mixto")return m===null?null:[[s.p,m]];
  if(m===null||!Number.isInteger(s.pe)||s.pe<=0||s.pe>=m||!DIG.includes(s.pd))return null;return[["Efectivo",s.pe],[s.pd,m-s.pe]]}
 function pagoTxt(s,m){if(!s.p)return "";if(s.p!=="Mixto")return s.p;const pt=partes(s,m);
  return pt?"Efectivo "+fmt(pt[0][1])+" + "+pt[1][0]+" "+fmt(pt[1][1]):"PAGO DIVIDIDO INCOMPLETO"}
@@ -145,9 +155,11 @@ function validar(raw,legado){const out={},r=[];
   if(n.e&&typeof s.te==="string")n.te=s.te.slice(0,20);
   if(typeof s.ob==="string"&&s.ob.trim()&&(n.e==="Devuelto"||n.e==="No contesta"))n.ob=s.ob.trim().slice(0,120);  // el motivo se conserva al abrir
   if(s.p!==undefined){
-   if(!PAG.includes(s.p))r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
+   if(!PAG.includes(s.p)&&s.p!==SINC)r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
    else if(n.e!=="Entregado"){r.push({k,m:"Tenía pago "+s.p+" sin estar Entregado: el pago no se cuenta"});addH(n,hora(),"Pago "+s.p+" no contado al abrir: el pedido no estaba Entregado")}
-   else{n.p=s.p;if(n.p==="Mixto"){if(Number.isInteger(s.pe)&&s.pe>0)n.pe=s.pe;if(DIG.includes(s.pd))n.pd=s.pd}}}
+   else{n.p=s.p;if(n.p==="Mixto"){if(Number.isInteger(s.pe)&&s.pe>0)n.pe=s.pe;if(DIG.includes(s.pd))n.pd=s.pd}
+    if(num(s.c)!==null)n.c=s.c;else if(s.cq!==true&&s.c===undefined){const m=num(PEDIDOS[k].monto);if(m!==null)n.c=m}  // marca anterior a este cambio: el id incluye el valor, así que es el mismo
+    if(s.cq===true||(s.c!==undefined&&num(s.c)===null))n.cq=true}}
   if(s.v!==undefined&&s.v!==false){if(s.v===true&&n.e==="Entregado"&&n.p&&partes(n,num((PEDIDOS[k]||{}).monto)))n.v=true;else r.push({k,m:"Verificación de oficina sin entrega y pago válidos (no se cuenta)"})}
   out[k]=n});
  return{st:out,rev:r}}
@@ -182,7 +194,7 @@ function migrar(){const hue=objeto(KHUE),crudo=leer(KEY).v||"",todo=objeto(KEY),
  if(conMarca.length)ok=respaldar("pedido corregido por la oficina",crudo,[]);
  if(ok&&pares.length){
   conMarca.forEach(([v,n])=>{const s=d[v];if(!s||typeof s!=="object")return;delete d[v];d[n]=s;if(!Array.isArray(s.h))s.h=[];
-   const cambio=hue[v][3]!==huella(PEDIDOS[n])[3];if(cambio){revisar++;delete s.v}
+   const cambio=hue[v][3]!==huella(PEDIDOS[n])[3];if(cambio){revisar++;delete s.v;if(s.p&&num(s.c)===null)s.cq=true}
    addH(s,hora(),"La oficina corrigió el pedido: se conservaron las marcas"+(cambio?". Cambió el valor: revisar el pago":""))});
   if(conMarca.some(([,n])=>d[n])){ok=escribir(KEY,JSON.stringify(Object.assign(todo,{_v:(Number(todo._v)||0)+1,d})))}
   if(ok){const fotos=conMarca.filter(([v])=>FT[v]);fotos.forEach(([v,n])=>{FT[n]=FT[v];delete FT[v]});if(fotos.length)guardarFotos();
@@ -193,7 +205,7 @@ function migrar(){const hue=objeto(KHUE),crudo=leer(KEY).v||"",todo=objeto(KEY),
  const nue={};Object.keys(PEDIDOS).forEach(k=>nue[k]=huella(PEDIDOS[k]));
  viejos.forEach(k=>{if((d[k]||FT[k])&&!pares.some(([v])=>v===k))nue[k]=hue[k]});
  escribir(KHUE,JSON.stringify(nue));
- return conMarca.length?"ℹ La oficina corrigió "+conMarca.length+" pedido(s) que ya tenías marcado(s). Se conservaron las marcas y las fotos."+(revisar?" En "+revisar+" cambió el valor: revisa el pago.":""):""}
+ return conMarca.length?"ℹ La oficina corrigió "+conMarca.length+" pedido(s) que ya tenías marcado(s). Se conservaron las marcas y las fotos."+(revisar?" En "+revisar+" cambió el valor: el efectivo sigue con lo que cobraste; mira la diferencia.":""):""}
 function respaldos(){const r=leer(KREV);if(!r.ok||!r.v)return[];try{const l=JSON.parse(r.v);return Array.isArray(l)?l:[]}catch(e){return[]}}
 function respaldar(motivo,crudo,hallazgos){const l=respaldos();
  l.push({motivo,fecha:new Date().toISOString(),original:crudo,hallazgos:hallazgos||[]});
@@ -212,27 +224,32 @@ function cambiar(id,c,v){
  const s=st[id]=st[id]||{h:[]};const t=hora();
  if(c==="e"){const nu=s.e===v?undefined:v;
   addH(s,t,"Entrega: "+(s.e||"Pendiente")+" → "+(nu||"Pendiente"));
-  if(nu!=="Entregado"&&s.p){addH(s,t,"Pago "+s.p+" anulado: ya no está Entregado");delete s.p;delete s.pe;delete s.pd}
+  if(nu!=="Entregado"&&s.p){addH(s,t,"Pago "+s.p+" anulado: ya no está Entregado");delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq}
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
   if(nu){s.e=nu;s.te=horaC()}else{delete s.e;delete s.te}}
- else if(c==="p"){if(s.e!=="Entregado")return;const nu=s.p===v?undefined:v;
+ else if(c==="p"){if(s.e!=="Entregado")return;const nu=s.p===v?undefined:v,m=num(PEDIDOS[id].monto);if(nu===SINC&&m!==0)return;
   addH(s,t,"Pago: "+(s.p||"sin método")+" → "+(nu||"sin método"));
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
-  if(nu)s.p=nu;else delete s.p;if(nu!=="Mixto"){delete s.pe;delete s.pd}}
+  if(nu){if(!s.p){delete s.c;delete s.cq;if(m!==null)s.c=m}s.p=nu}else{delete s.p;delete s.c;delete s.cq}if(nu!=="Mixto"){delete s.pe;delete s.pd}}
  else if(c==="pd"||c==="pe"){if(s.e!=="Entregado"||s.p!=="Mixto")return;
-  const m=num(PEDIDOS[id].monto);let nu=v;
+  const m=cob(s,num(PEDIDOS[id].monto));let nu=v;
   if(c==="pe"){nu=parseInt(String(v).replace(/\D/g,""),10);if(!(nu>0&&(m===null||nu<m))){alert("El efectivo debe ser mayor que $0 y menor que el valor del pedido ("+fmt(m)+")");draw();return}}
   else if(s.pd===v)nu=undefined;
   addH(s,t,(c==="pe"?"Efectivo del pago dividido: ":"Parte digital: ")+(s[c]!==undefined?(c==="pe"?fmt(s[c]):s[c]):"—")+" → "+(nu!==undefined?(c==="pe"?fmt(nu):nu):"—"));
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
   if(nu!==undefined)s[c]=nu;else delete s[c]}
+ else if(c==="c"){const m=num(PEDIDOS[id].monto);if(!s.p||m===null||!(dif(s,m)||s.cq))return;
+  addH(s,t,"Cobro corregido: "+(num(s.c)!==null?fmt(s.c):"sin dato")+" → "+fmt(m));delete s.cq;
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if((s.p===SINC)!==(m===0)){delete s.p;delete s.c;delete s.pe;delete s.pd}  // pasó de $0 a cobro (o al revés): hay que marcar cómo pagó
+  else{s.c=m;if(s.pe>=m)delete s.pe}}
  else if(c==="ob"){const nu=String(v||"").trim().slice(0,120);if(nu===(s.ob||""))return;
   addH(s,t,"Motivo: "+(s.ob||"—")+" → "+(nu||"—"));if(nu)s.ob=nu;else delete s.ob}
  else if(c==="v"){if(!OFI||s.e!=="Entregado"||!partes(s,num(PEDIDOS[id].monto)))return;
   if(s.v){delete s.v;addH(s,t,"Verificación de oficina retirada")}else{s.v=true;addH(s,t,"Verificado en oficina ("+pagoTxt(s,num(PEDIDOS[id].monto))+")")}}
  $("conf").hidden=true;save();draw()}
 // ---- Cálculo del recaudo ----
-function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv:0,m:{Efectivo:0,QR:0,Nequi:0,Daviplata:0},reg:0,conc:0,falt:[]};
+function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv:0,m:{Efectivo:0,QR:0,Nequi:0,Daviplata:0},reg:0,conc:0,dif:0,difM:0,falt:[]};
  ps.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),et=(p.parada||"-")+". "+p.cliente;
   if(m===null){r.inv++;r.falt.push(et+": monto inválido")}
   if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
@@ -240,10 +257,13 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
   if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");return}
   if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");return}
   r.ent++;
-  if(!s.p){r.sinp++;r.sinpM+=m||0;r.falt.push(et+": entregado SIN método de pago");return}
-  if(m===null)return;
-  const pt=partes(s,m);if(!pt){r.sinp++;r.sinpM+=m;r.falt.push(et+": pago dividido incompleto");return}
-  pt.forEach(([k,v])=>{r.m[k]+=v});if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length){r.sinf=(r.sinf||0)+1;r.falt.push(et+": pago digital SIN foto del comprobante")}r.reg+=m;if(s.v)r.conc+=m;else if(OFI)r.falt.push(et+": falta verificar en oficina")});
+  if(!s.p){r.sinp++;r.sinpM+=m||0;r.falt.push(et+(m===0?": pedido de $0, falta marcar «Sin cobro»":": entregado SIN método de pago"));return}
+  const c=cob(s,m),d=dif(s,m);
+  if(d){r.dif++;r.difM+=d}
+  if((d||s.cq)&&!s.v)r.falt.push(et+(d?": se cobró "+fmt(c)+" y ahora vale "+fmt(m)+", revisar la diferencia de "+fmt(d):": cambió el valor después de cobrar, confirmar cuánto se cobró"));
+  if(c===null)return;
+  const pt=partes(s,m);if(!pt){r.sinp++;r.sinpM+=c;r.falt.push(et+": pago dividido incompleto");return}
+  pt.forEach(([k,v])=>{r.m[k]+=v});if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length){r.sinf=(r.sinf||0)+1;r.falt.push(et+": pago digital SIN foto del comprobante")}r.reg+=c;if(s.v)r.conc+=c;else if(OFI)r.falt.push(et+": falta verificar en oficina")});
  r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;r.pagoDom=r.ent*pagoDe();r.entregar=r.ef-r.pagoDom;
  r.pc=r.reg-r.conc+r.sinpM;
  r.ok=OFI&&r.falt.length===0&&r.pc===0;
@@ -254,11 +274,12 @@ function botones(id,campo,lista,actual,off){return lista.map(v=>`<button type="b
 function draw(){
  if(!g){$("list").innerHTML='<p class="vacio">No hay pedidos en este archivo.</p>';return}
  tabs();const ps=ordenados(),r=calc(ps);
- const tr=tramos(ps);
- $("list").innerHTML=(tr.length?`<div class="ruta"><div class="lbl">🗺️ Ruta completa en Google Maps (en orden, sin las ya entregadas)</div><div class="acts">${tr.map((t,i)=>`<a href="${esc(t.url)}"${' target="_blank" rel="noopener noreferrer"'}>${tr.length>1?"Tramo "+(i+1)+": ":""}${t.n>1?"paradas "+esc(t.de)+" a "+esc(t.a)+" ("+t.n+")":"parada "+esc(t.de)}</a>`).join("")}</div>${tr.length>1?'<div class="det">Al terminar un tramo, abre el siguiente. Maps sale desde donde estés.</div>':""}</div>`:"")+(ordenPropio()?'<div class="det">↕ Estás usando tu propio orden. <button type="button" data-act="ordreset">Volver al orden original</button></div>':'')+`<div class="pr prt">Ruta ${esc(DATA[g].ruta)} · ${esc(DATA[g].dom)} · ${esc(FECHA)}</div>`+ps.map(p=>{const s=st[p.id]||{},m=num(p.monto);
+ const tr=VENC?[]:tramos(ps);
+ $("list").innerHTML=(tr.length?`<div class="ruta"><div class="lbl">🗺️ Ruta completa en Google Maps (en orden, sin las ya entregadas)</div><div class="acts">${tr.map((t,i)=>`<a href="${esc(t.url)}"${' target="_blank" rel="noopener noreferrer"'}>${tr.length>1?"Tramo "+(i+1)+": ":""}${t.n>1?"paradas "+esc(t.de)+" a "+esc(t.a)+" ("+t.n+")":"parada "+esc(t.de)}</a>`).join("")}</div>${tr.length>1?'<div class="det">Al terminar un tramo, abre el siguiente. Maps sale desde donde estés.</div>':""}</div>`:"")+(!VENC&&ordenPropio()?'<div class="det">↕ Estás usando tu propio orden. <button type="button" data-act="ordreset">Volver al orden original</button></div>':'')+`<div class="pr prt">Ruta ${esc(DATA[g].ruta)} · ${esc(DATA[g].dom)} · ${esc(FECHA)}</div>`+ps.map(p=>{const s=st[p.id]||{},m=num(p.monto);
   const tel=String(p.telefono||"").replace(/\D/g,""),telOk=/^3\d{9}$/.test(tel);
   const maps=mapsUrl(p),waze=wazeUrl(p),ext=1;
   const a=(ok,href,txt,ext)=>ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${esc(txt)}</a>`:`<a class="off" aria-disabled="true">${esc(txt)}</a>`;
+  if(VENC)return `<div class="card ${esc((s.e||"").split(" ")[0])}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="info"><b>${esc(p.cliente)}</b><div class="desc">${esc(s.e||"Pendiente")}${s.te?" a las "+esc(s.te):""}${s.p?" · "+esc(pagoTxt(s,m)):""}</div>${s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}</div><div class="monto">${m===null?"¿?":fmt(cob(s,m))}</div></div>${(FT[p.id]||[]).length?`<div class="fotos">${FT[p.id].map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button></div>`:""}</div>`;
   const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
   return `<div class="card ${esc((s.e||"").split(" ")[0])}" data-card="${esc(p.id)}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="grip" aria-label="Mantén presionado y arrastra para cambiar el orden">⠿</div>
   <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${p.barrio||p.localidad?`<div class="desc">📍 ${esc([p.barrio,p.localidad].filter(Boolean).join(" · "))}</div>`:""}${/confirmar/i.test(p.notas||"")?`<div class="dudaf">❓ POR CONFIRMAR</div>`:""}${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
@@ -266,26 +287,26 @@ function draw(){
   <div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>
   <div class="acts">${a(telOk,"tel:"+tel,"📞 Llamar")}${a(telOk,"https://wa.me/57"+tel,"💬 WhatsApp",ext)}${a(maps,maps,"🗺️ Maps",ext)}${a(waze,waze,"🚗 Waze",ext)}</div>
   <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
-  ${s.e==="Entregado"?`<div class="lbl">¿Cómo pagó?</div><div class="row">${botones(p.id,"p",PAG,s.p)}</div>`:""}
-  ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&m!==null&&s.pe<m?" ("+esc(fmt(m-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
+  ${s.e==="Entregado"?`<div class="lbl">${m===0?"Pedido de $0":"¿Cómo pagó?"}</div><div class="row">${botones(p.id,"p",m===0?[SINC].concat(s.p&&s.p!==SINC?[s.p]:[]):PAG.concat(s.p===SINC?[SINC]:[]),s.p)}</div>${dif(s,m)||s.cq?`<div class="alerta">⚠ La oficina cambió el valor${dif(s,m)?": cobraste "+esc(fmt(s.c))+" y ahora vale "+esc(fmt(m))+". Tu cuenta sigue con lo que cobraste":" después de cobrar: dile a la oficina cuánto cobraste"}</div><div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="c" data-v="1">Sí cobré ${esc(fmt(m))}</button></div>`:""}`:""}
+  ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&cob(s,m)!==null&&s.pe<cob(s,m)?" ("+esc(fmt(cob(s,m)-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
   ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
-  ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ Entregado sin método de pago: márcalo para que cuadre</div>':""}
+  ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ '+(m===0?"Marca «Sin cobro» para cerrarlo":"Entregado sin método de pago: márcalo para que cuadre")+'</div>':""}
   ${(s.e==="Devuelto"||s.e==="No contesta")&&!s.ob&&!borr()[p.id]?'<div class="alerta">⚠ Falta el motivo: escríbelo o escógelo arriba</div>':""}
   ${s.e==="Entregado"&&partes(s,m)&&partes(s,m).some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length?'<div class="alerta">📸 Pago digital: sube la FOTO del comprobante (valor, fecha y a quién se pagó)</div>':""}
   <div class="fotos">${(FT[p.id]||[]).length<FMAX?`<label class="cam gal">🖼️ Foto de la galería<input type="file" accept="image/*" data-foto="${esc(p.id)}"></label><label class="cam">📷 Cámara<input type="file" accept="image/*" capture="environment" data-foto="${esc(p.id)}"></label>`:""}${(FT[p.id]||[]).length?"":'<span class="tip">Toma la foto o el pantallazo con la cámara del celular y luego escógelo en «Foto de la galería». Si «Cámara» muestra «memoria insuficiente», usa la galería.</span>'}${(FT[p.id]||[]).map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}${(FT[p.id]||[]).length?`<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button><button type="button" data-act="fdel" data-id="${esc(p.id)}">🗑 Borrar última</button>`:""}</div>
   ${OFI&&s.e==="Entregado"&&partes(s,m)?`<div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="v" data-v="1" class="${s.v?"on":""}">✔ Verificado en oficina</button></div>`:""}
   ${ult?`<div class="hist">↺ ${esc(ult.t)} · ${esc(ult.m)}${s.h.length>1?` (${esc(s.h.length)} cambios)`:""}</div>`:""}</div>`}).join("");
- $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
+ $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen+(r.nconf||0)}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
  <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
  <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
  <div><b>${pagoDe()?r.ent+" × "+fmt(pagoDe()):"No cobra"}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":pagoDe()?"Efectivo a entregar (ya descontado)":"Efectivo a entregar"}</span></div>
- <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div></div>
+ <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div>${r.dif?`<div class="mal"><b>${r.dif} · ${fmt(r.difM)}</b><span>Diferencia por cambio de valor</span></div>`:""}</div>
  <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>`;
  enlace(r);
 }
 function enlace(r){const ps=DATA[g].pedidos;const l=[];
- ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
- const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?r.ent+" entregados × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
+ ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":dif(s,num(p.monto))?fmt(s.c)+" cobrado (ahora vale "+fmt(p.monto)+")":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
+ const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?r.ent+" entregados × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})${r.dif?"\n⚠ Diferencia por cambio de valor: "+r.dif+" ("+fmt(r.difM)+")":""}\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
  RESUMEN=t;$("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
 let RESUMEN="";
 // En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
@@ -308,16 +329,21 @@ function restaurar(){const l=respaldos();if(!l.length){alert("No hay copias guar
  if(!respaldar("antes de restaurar",leer(KEY).v||"",[])){alert("No se pudo guardar la copia de las marcas actuales. No se restauró nada.");return}
  if(!escribir(KEY,b.original)){alert("No se pudo escribir en el almacenamiento. No se restauró nada.");estado(false);return}
  recargar("Se restauró la copia del "+b.fecha+". Revisa las marcas.")}
+// Solo borra lo de esta ruta y solo si la persona lo confirma.
+function borrarVencida(){if(!VENC||!confirm("¿La oficina ya confirmó el cierre de esta ruta?\nSe borran de este celular las marcas, las fotos y las copias del "+FECHA+". No se pueden recuperar."))return;
+ [KEY,KREV,KFOT,KHUE,KD].concat(GRUPOS.map(x=>KEY+"_orden_"+x)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ vencidaVacia("✔ Se borraron las marcas y las fotos de esta ruta.")}
+function vencidaVacia(t){st={};FT={};ultimoCrudo="";$("list").innerHTML='<p class="vacio">'+esc(t)+'</p>';["sum","gs","tabs"].forEach(i=>$(i).innerHTML="");["aviso","rev","conf","wa","cpy","fts","shr","rs","bor"].forEach(i=>$(i).hidden=true);document.body.classList.add("fin")}
 let rsArm=null,rsT;
 function desarmar(){clearTimeout(rsT);rsArm=null;$("rs").textContent="Reiniciar marcas"}
-function pedirReset(){const b=$("rs");
+function pedirReset(){if(VENC)return;const b=$("rs");
  if(rsArm!==g){clearTimeout(rsT);rsArm=g;b.textContent="Toca otra vez para borrar las marcas de "+DATA[g].dom+" · "+DATA[g].ruta;rsT=setTimeout(desarmar,4000);return}
  desarmar();
  if(externo()){recargar("⚠ Este archivo se modificó en otra pestaña o ventana. Se cargaron esos cambios y NO se reinició nada.");return}
  const t=hora();
  DATA[g].pedidos.forEach(p=>{const s=st[p.id];if(!s)return;
   if(s.e||s.p||s.v)addH(s,t,"Marcas reiniciadas (antes: "+(s.e||"Pendiente")+(s.p?", "+s.p:"")+(s.v?", verificado":"")+")");
-  delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.v});
+  delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq;delete s.v});
  save();draw()}
 document.addEventListener("change",async ev=>{const inp=ev.target.closest("input[data-foto]");if(!inp||!inp.files||!inp.files[0])return;
  const id=inp.dataset.foto;if(!PEDIDOS[id])return;
@@ -344,8 +370,9 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest("input
  document.addEventListener("touchmove",ev=>{if(card)ev.preventDefault()},{passive:false});
  document.addEventListener("touchstart",ev=>{if(ev.target.closest(".grip"))ev.preventDefault()},{passive:false});
  document.addEventListener("pointerup",fin);document.addEventListener("pointercancel",fin)})();
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts");if(!b)return;
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts,#bor");if(!b)return;
  if(b.id==="rs"){pedirReset();return}
+ if(b.id==="bor"){borrarVencida();return}
  if(b.id==="fts"){compartir(DATA[g].pedidos.map(p=>p.id));return}
  const act=b.dataset.act;
  if(act==="revok"){$("rev").hidden=true;return}
@@ -356,7 +383,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
  if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
  if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
-  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG:c==="pd"?DIG:c==="v"?["1"]:[]).includes(v))return;
+  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="v"||c==="c"?["1"]:[]).includes(v))return;
   cambiar(id,c,v)}});
 document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
  if(i.classList.contains("ob")){limpiarBorr(i.dataset.id);cambiar(i.dataset.id,"ob",i.value);return}
@@ -364,12 +391,13 @@ document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if
 // Otra pestaña con este mismo archivo guardó cambios: se cargan y se avisa (no se sobrescriben).
 window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
 const hoy=new Date(),ini=new Date(FISO+"T00:00:00"),fin=new Date(FISO+"T23:59:59");
-if(hoy>fin){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es del "+FECHA+". Puede estar desactualizado: pide el de hoy y borra este."}
+if(VENC){const av=$("aviso");av.hidden=false;av.textContent="⛔ Esta ruta ya venció ("+FECHA+"). Solo sirve para recuperar el cuadre y las fotos: envíalos a la oficina. Para trabajar, pide la ruta de hoy.";["shr","rs"].forEach(i=>$(i).hidden=true);$("bor").hidden=false}
+else if(hoy>fin){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es del "+FECHA+". Puede estar desactualizado: pide el de hoy y borra este."}
 else if(hoy<ini){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es para el "+FECHA+" y todavía no es ese día. No marques entregas antes de tiempo."}
 // Motivo de devuelto / no contesta: se guarda como BORRADOR en cada letra que se escribe, para que no se pierda
 // si el domiciliario cambia de app, refresca o cierra antes de salir del campo. Al volver se confirma solo.
 const KD=KEY+"_borr";
-function borr(){try{return JSON.parse(localStorage.getItem(KD)||"{}")||{}}catch(e){return{}}}
+function borr(){return objeto(KD)}
 function limpiarBorr(id){try{const d=borr();delete d[id];localStorage.setItem(KD,JSON.stringify(d))}catch(e){}}
 function confirmarBorr(){const d=borr();let hubo=false;
  Object.keys(d).forEach(id=>{const s=st[id];if(PEDIDOS[id]&&s&&(s.e==="Devuelto"||s.e==="No contesta")){const v=String(d[id]||"").trim();limpiarBorr(id);if(v&&v!==(s.ob||"")){cambiar(id,"ob",v);hubo=true}}else{limpiarBorr(id)}});return hubo}
@@ -377,6 +405,7 @@ document.addEventListener("input",ev=>{const i=ev.target.closest("input.ob");if(
  try{const d=borr();d[i.dataset.id]=i.value.slice(0,120);localStorage.setItem(KD,JSON.stringify(d))}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)confirmarBorr()});
 window.addEventListener("pagehide",()=>{confirmarBorr()});
+if(VENC&&![KEY,KFOT,KREV].some(k=>leer(k).v)){vencidaVacia("⛔ Esta ruta ya caducó. Pide la ruta nueva a la oficina.");return}
 const avisoCorr=migrar();
 const legado=cargar();
 if(legado&&Object.keys(st).length)save();   // copia las marcas anteriores (ctl2_) a la clave de este archivo; el original no se toca
@@ -401,9 +430,6 @@ if(fijo){const q=new URLSearchParams(h0);const k=q.get("k"),u=q.get("u");
   if(!t||t.indexOf("ERR")===0)throw new Error(t||"vacio");return t})}
 traer.then(h=>new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
  const P=JSON.parse(t);
- const c=new Date(P.i+"T23:59:59");c.setDate(c.getDate()+1);
- if(new Date()>c){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf("ctl3_"+P.i)===0)localStorage.removeItem(k)}}catch(e){}
-  msg("⛔ Esta ruta ya caducó. Pide el enlace nuevo a la oficina.");return}
  for(const g of Object.values(P.d))for(const p of g.pedidos){const q=encodeURIComponent(p.q||"");
   p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
   for(const k of ["notas","descripcion","confirmacion","barrio","localidad"])if(p[k]==null)p[k]=""}
