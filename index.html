@@ -102,7 +102,7 @@ const wazeUrl=p=>okUrl(p.waze);
 const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
 const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
 const TRAMO=4, ORIGEN=P_.o||"";
-function tramos(ps){const T=(DATA[g]||{}).dom==="Ariel"?9:TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12)
+function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"?9:D==="Josué"?Math.min(9,Math.max(1,Math.ceil(ps.length/2))):TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12). Josué: su ruta en 2 tramos (Jorge, 23/12)
  const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
  for(let i=0;i<q.length;i+=T){const t=q.slice(i,i+T),dst=t[t.length-1],via=t.slice(0,-1);
   // Antes de la primera entrega la ruta sale desde la casa de Maigo; después, desde donde esté el domiciliario.
