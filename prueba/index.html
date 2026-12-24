@@ -1,11 +1,11 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zynrsBOGFwFbVCOKWhX2rP31W0/dcl2J9V/skjCBSCQ=' 'sha256-iQKV9G6dNanidlxvC38SnXYm3kAkbg1bUiOpSS1asTg='; style-src 'sha256-cBaGwsskpS143UzE9ohYd+mfhDX7jHTHTkCmqUDLEeE='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mFNL0RRV0aJEZ8Np4K0vneXc1YoDF99BlYH+NZf+IN0=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='../icono.png'><link rel='apple-touch-icon' href='../icono.png'>
 <style>
 :root{--marca:#f65912;--sobre:#111;--marcat:#b93c06;--negro:#0e0e10;--info:#4a4e57;--okt:#2e7d32;--badt:#c62828;--borde:#c9c9ce;--bg:#f4f4f5;--card:#fff;--tx:#1a1a1c;--mut:#66666d;--ok:#2e7d32;--warn:#f2b705;--bad:#c62828}
 @media (prefers-color-scheme:dark){:root{--bg:#0e0e10;--card:#1d1d20;--tx:#f4f4f5;--mut:#a9a9b0;--marcat:#ff8347;--info:#cdced4;--okt:#63c46b;--badt:#ff8078;--borde:#55555c}}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
-header{position:sticky;top:calc(var(--barra,0px) - 80px);z-index:5;background:var(--negro);color:#fff;padding:12px 16px 8px;border-bottom:3px solid var(--marca)}
+header{position:sticky;top:calc(var(--barra,0px) - var(--cab,80px));z-index:5;background:var(--negro);color:#fff;padding:12px 16px 8px;border-bottom:3px solid var(--marca)}
 header h1{font-size:17px;margin:0}.marca{display:flex;align-items:center;gap:12px}.logo{width:64px;height:64px;border-radius:12px;flex:none;display:block}header small{color:#ff8347}
 .tabs{display:flex;gap:6px;margin-top:8px}.tabs button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:700;background:#2c2c30;color:#fff;font-size:14px}
 .tabs button.on{background:var(--marca);color:var(--sobre)}
@@ -49,7 +49,7 @@ button{font-family:inherit}.tabs .sig{flex:0 0 auto;background:#fff;color:#111;p
 .card .acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 2px}.card .acts i{font-style:normal;font-size:18px;line-height:1}
 .row.est{display:grid;grid-template-columns:1fr 1fr}.row.est button{min-height:46px}.row button{min-height:42px;padding:8px 14px}.cam,.fotos button{min-height:42px;display:inline-flex;align-items:center}
 .lbl,.hist,.sum span,.sum2 span,.ruta .det,.firma,.fotos .tip{font-size:12px}.fotos details{flex-basis:100%;font-size:12px;color:var(--mut)}.fotos summary{padding:6px 0;cursor:pointer}
-.lista{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;color:var(--tx);font:inherit;text-align:left;min-height:44px}.lista .num{background:var(--ok);color:#fff}.No .lista .num{background:var(--warn);color:#111}.Devuelto .lista .num{background:var(--bad)}.lista .info{flex:1;min-width:0}.lista b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista .info span{font-size:13px;color:var(--mut)}.card.corta{padding:6px 12px;opacity:1}.menos{border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:10px 0 2px;width:100%}
+.top .info{min-width:0;overflow-wrap:anywhere}@media (max-width:339px){.card .top{flex-wrap:wrap}.card .top .info{flex:1 1 120px}.card .top .monto{flex-basis:100%;text-align:right}.card .grip{padding:0}.row button{padding:8px 10px}.rep th,.rep td{padding:6px 4px;font-size:12px}}.lista{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;color:var(--tx);font:inherit;text-align:left;min-height:44px}.lista .num{background:var(--ok);color:#fff}.No .lista .num{background:var(--warn);color:#111}.Devuelto .lista .num{background:var(--bad)}.lista .info{flex:1;min-width:0}.lista b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista .info span{font-size:13px;color:var(--mut)}.card.corta{padding:6px 12px;opacity:1}.menos{border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:10px 0 2px;width:100%}
 .rep table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:8px}.rep th,.rep td{padding:8px;text-align:right;border-bottom:1px solid var(--borde);font-variant-numeric:tabular-nums}.rep th:first-child,.rep td:first-child{text-align:left}.rep th{font-size:12px;color:var(--mut)}.rep tr.tot td{font-weight:800}.rep p{font-size:13px;margin:6px 0}.rep button{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;background:var(--marca);color:var(--sobre)}
 footer{grid-template-columns:1fr 1fr}footer>*{grid-column:1/-1}footer #cpy,footer #fts{grid-column:auto;margin:0}
 @media print{.lista,.menos,.sello,.rep button,.barra{display:none!important}.card.corta .info,.card.corta .top{display:flex}header{top:0}}
@@ -288,6 +288,9 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
 let g=GRUPOS[0];
 function tabs(){$("tabs").innerHTML=GRUPOS.map((r,i)=>`<button type="button" data-act="tab" data-i="${i}" class="${r===g?"on":""}">${esc(DATA[r].dom)} · ${esc(DATA[r].ruta)}</button>`).join("");
  const n=VENC?null:siguiente(ordenados());if(n)$("tabs").innerHTML+=`<button type="button" class="sig" data-act="ir" data-id="${esc(n.id)}">Sigue: ${esc(n._pos)} ▾</button>`}
+// Al bajar solo queda a la vista la fila de botones: se mide porque el título puede ocupar más con letra grande.
+function medir(){const r=document.documentElement,t=$("tabs");if(r&&t.offsetTop)r.style.setProperty("--cab",(t.offsetTop-4)+"px")}
+window.addEventListener("resize",medir);
 // Siguiente parada: la primera sin marcar, en el orden que lleva la persona.
 function siguiente(ps){return ps.find(p=>!(st[p.id]||{}).e)}
 // Parada cerrada sin nada pendiente: se muestra en una línea. En oficina se cierra solo cuando está verificada.
@@ -463,16 +466,35 @@ const legado=cargar();
 if(legado&&Object.keys(st).length)save();   // copia las marcas anteriores (ctl2_) a la clave de este archivo; el original no se toca
 setTimeout(confirmarBorr,0);
 if(avisoCorr){const c=$("conf");c.hidden=false;c.textContent=avisoCorr}
-revision();draw();
+revision();draw();medir();
 };
 </script><script>
 "use strict";
 (function(){
 function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+// Respaldo para Android viejos (Chrome anterior a 103, Samsung Internet anterior a 20): descomprime sin DecompressionStream.
+function inflar(d){let p=0,b=0,n=0;const o=[];
+ function bits(k){while(n<k){if(p>=d.length)throw new Error("datos");b|=d[p++]<<n;n+=8}const v=b&((1<<k)-1);b>>>=k;n-=k;return v}
+ function arbol(l){const c=new Array(16).fill(0),f=[0,0],s=[];l.forEach(x=>c[x]++);c[0]=0;for(let i=1;i<16;i++)f[i+1]=f[i]+c[i];l.forEach((x,i)=>{if(x)s[f[x]++]=i});return {c:c,s:s}}
+ function sim(t){let k=0,f=0,i=0;for(let l=1;l<16;l++){k|=bits(1);const c=t.c[l];if(k-c<f)return t.s[i+(k-f)];i+=c;f=(f+c)<<1;k<<=1}throw new Error("datos")}
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+ DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ let fin=0;while(!fin){fin=bits(1);const tipo=bits(2);let L,D;
+  if(tipo===0){b=0;n=0;let k=d[p]|d[p+1]<<8;p+=4;while(k--)o.push(d[p++]);continue}
+  if(tipo===1){const l=[];for(let i=0;i<288;i++)l.push(i<144?8:i<256?9:i<280?7:8);L=arbol(l);D=arbol(new Array(30).fill(5))}
+  else if(tipo===2){const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,cl=new Array(19).fill(0),l=[];
+   for(let i=0;i<hc;i++)cl[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bits(3);const C=arbol(cl);
+   while(l.length<hl+hd){const x=sim(C);if(x<16)l.push(x);else{const v=x===16?l[l.length-1]:0;let k=x===16?3+bits(2):x===17?3+bits(3):11+bits(7);while(k--)l.push(v)}}
+   L=arbol(l.slice(0,hl));D=arbol(l.slice(hl))}
+  else throw new Error("datos");
+  for(;;){const x=sim(L);if(x===256)break;if(x<256){o.push(x);continue}
+   let k=LB[x-257]+bits(LE[x-257]);const y=sim(D),q=DB[y]+bits(DE[y]);if(q>o.length)throw new Error("datos");while(k--)o.push(o[o.length-q])}}
+ return new TextDecoder().decode(new Uint8Array(o))}
+function abrir(u){let z=null;try{z=new DecompressionStream("deflate-raw")}catch(e){}
+ return z?new Response(new Blob([u]).stream().pipeThrough(z)).text():Promise.resolve().then(()=>inflar(u))}
 function msg(t){document.getElementById("list").innerHTML='<p class="vacio">'+t+'</p>'}
 const h0=location.hash.slice(1);
 if(!h0){msg("Este enlace no trae ruta. Pide el enlace del día a la oficina.");return}
-if(typeof DecompressionStream==="undefined"){msg("Este navegador es muy viejo. Actualiza el celular o abre el enlace en Chrome.");return}
 const fijo=h0.indexOf("k=")===0;
 let traer=Promise.resolve(h0);
 if(fijo){const q=new URLSearchParams(h0);const k=q.get("k"),u=q.get("u");
@@ -480,7 +502,7 @@ if(fijo){const q=new URLSearchParams(h0);const k=q.get("k"),u=q.get("u");
  msg("Cargando la ruta del día…");
  traer=fetch("https://script.google.com/macros/s/"+encodeURIComponent(u)+"/exec?k="+encodeURIComponent(k),{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();
   if(!t||t.indexOf("ERR")===0)throw new Error(t||"vacio");return t})}
-traer.then(h=>new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
+traer.then(h=>abrir(b64(h)).then(t=>{
  const P=JSON.parse(t);
  if(!P||typeof P.d!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(P.i))throw new Error("formato");
  // Compartir manda solo la ruta de este día. El enlace fijo lleva la clave permanente y no debe salir del celular de su dueño.
