@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aJPuwWfiXPOnscQCYLkd21SOeVJnIle3g5pJxtaQoe8=' 'sha256-5iMQ9VRPARYFy40I1C2DHsf7dXNhCOIsi0zq+HHB8XA='; style-src 'sha256-59Z22JN61A9VKNky7k5J+Hzk5REXBwPhD6aCX1dRr5I='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='icono.png'><link rel='apple-touch-icon' href='icono.png'>
 <style>
@@ -68,7 +68,12 @@ const VENC=(()=>{const c=new Date(FISO+"T23:59:59");c.setDate(c.getDate()+1);ret
 // ---- Fotos (QR / comprobantes): se toman con la cámara y quedan en este equipo, comprimidas ----
 const KFOT=KEY+"_fotos", FMAX=3; let FT={};
 try{const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))Object.keys(x).forEach(k=>{if(Array.isArray(x[k])){const l=x[k].filter(d=>typeof d==="string"&&d.startsWith("data:image/"));if(l.length)FT[k]=l}})}catch(e){FT={}}
-function guardarFotos(){try{localStorage.setItem(KFOT,JSON.stringify(FT));return true}catch(e){return false}}
+// Celular sin espacio: se borran solo las FOTOS de rutas ya vencidas, la más vieja primero, y se reintenta. Nunca las marcas ni la ruta abierta.
+function liberar(){const l=new Date();l.setDate(l.getDate()-2);const f=l.getFullYear()+"-"+("0"+(l.getMonth()+1)).slice(-2)+"-"+("0"+l.getDate()).slice(-2);let v=null;
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^ctl3_(\d{4}-\d{2}-\d{2})_.+_fotos$/.exec(k||"");if(m&&m[1]<=f&&k!==KFOT&&(!v||m[1]<v[0]))v=[m[1],k]}
+ if(!v)return false;localStorage.removeItem(v[1]);const c=document.getElementById("conf");c.hidden=false;c.textContent="ℹ El celular estaba sin espacio: se borraron las fotos viejas del "+v[0].split("-").reverse().join("/")+". Las marcas siguen guardadas.";return true}
+function poner(k,v){for(;;){try{localStorage.setItem(k,v);return true}catch(e){try{if(!(e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22))||!liberar())return false}catch(x){return false}}}}
+function guardarFotos(){return poner(KFOT,JSON.stringify(FT))}
 // Se lee como data: (la política de seguridad del archivo solo deja mostrar imágenes data:).
 function comprimir(file){return new Promise((ok,mal)=>{const fr=new FileReader();fr.onerror=mal;
  fr.onload=()=>{const im=new Image();
@@ -142,7 +147,7 @@ const PEDIDOS={};GRUPOS.forEach(g=>DATA[g].pedidos.forEach(p=>{PEDIDOS[p.id]=p})
 const nom=k=>PEDIDOS[k]?(PEDIDOS[k].parada||"-")+". "+PEDIDOS[k].cliente:"Pedido "+k;
 // ---- Almacenamiento: toda lectura/escritura se comprueba ----
 function leer(k){try{return{ok:true,v:localStorage.getItem(k)}}catch(e){return{ok:false,v:null}}}
-function escribir(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}}
+function escribir(k,v){try{return poner(k,v)&&localStorage.getItem(k)===v}catch(e){return false}}
 function estado(ok,msg){const e=$("err"),gs=$("gs");
  if(ok){e.hidden=true;gs.textContent="✔ Guardado y comprobado en este equipo · "+hora()}
  else{e.hidden=false;e.textContent=msg||"⚠ NO SE PUDO GUARDAR. La última marca está solo en pantalla: no cierres el archivo. Envía el resumen por WhatsApp para no perder la información y ábrelo en Chrome o Safari.";gs.textContent="✖ Sin guardar"}}
@@ -317,7 +322,7 @@ let RESUMEN="";
 // En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
 $("wa").addEventListener("click",async ev=>{if(!navigator.share||!RESUMEN)return;ev.preventDefault();
  try{await navigator.share({text:RESUMEN})}catch(e){if(!e||e.name!=="AbortError")location.href=$("wa").href}});
-$("shr").addEventListener("click",async()=>{const url=location.href,t="Ruta "+DATA[g].ruta+" · "+DATA[g].dom+" · "+FECHA;
+$("shr").addEventListener("click",async()=>{const url=window.__share||location.href,t="Ruta "+DATA[g].ruta+" · "+DATA[g].dom+" · "+FECHA;
  if(navigator.share){try{await navigator.share({title:t,text:t,url});return}catch(e){if(e&&e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(url);alert("Enlace copiado. Pégalo en WhatsApp.")}catch(e){prompt("Copia este enlace:",url)}});
 $("cpy").addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(RESUMEN);ok=true}catch(e){}
@@ -347,8 +352,8 @@ function pedirReset(){if(VENC)return;const b=$("rs");
  if(externo()){recargar("⚠ Este archivo se modificó en otra pestaña o ventana. Se cargaron esos cambios y NO se reinició nada.");return}
  const t=hora();
  DATA[g].pedidos.forEach(p=>{const s=st[p.id];if(!s)return;
-  if(s.e||s.p||s.v)addH(s,t,"Marcas reiniciadas (antes: "+(s.e||"Pendiente")+(s.p?", "+s.p:"")+(s.v?", verificado":"")+")");
-  delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq;delete s.v});
+  if(s.e||s.p||s.v)addH(s,t,"Marcas reiniciadas (antes: "+(s.e||"Pendiente")+(s.p?", "+s.p:"")+(s.v?", verificado":"")+(s.ob?", motivo: "+s.ob:"")+")");
+  delete s.ob;limpiarBorr(p.id);delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq;delete s.v});
  save();draw()}
 document.addEventListener("change",async ev=>{const inp=ev.target.closest("input[data-foto]");if(!inp||!inp.files||!inp.files[0])return;
  const id=inp.dataset.foto;if(!PEDIDOS[id])return;
@@ -436,13 +441,17 @@ if(fijo){const q=new URLSearchParams(h0);const k=q.get("k"),u=q.get("u");
   if(!t||t.indexOf("ERR")===0)throw new Error(t||"vacio");return t})}
 traer.then(h=>new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
  const P=JSON.parse(t);
+ if(!P||typeof P.d!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(P.i))throw new Error("formato");
+ // Compartir manda solo la ruta de este día. El enlace fijo lleva la clave permanente y no debe salir del celular de su dueño.
+ window.__share=location.origin+location.pathname+"#"+h;
  for(const g of Object.values(P.d))for(const p of g.pedidos){const q=encodeURIComponent(p.q||"");
   p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
   for(const k of ["notas","descripcion","confirmacion","barrio","localidad"])if(p[k]==null)p[k]=""}
  document.getElementById("fch").textContent=P.f;document.title="Control de rutas "+P.f;
  if(fijo){const lv="fijo_ver_"+P.i+"_"+P.a;let prev=null;try{prev=localStorage.getItem(lv);localStorage.setItem(lv,P.v||"")}catch(e){}
   setTimeout(()=>{const b=document.createElement("div");b.style.cssText="position:sticky;top:0;z-index:9;background:#f65912;color:#111;padding:8px 10px;font-size:13px;font-weight:700;text-align:center";
-   b.innerHTML=(prev&&P.v&&prev!==P.v?"🔔 La oficina CAMBIÓ tu ruta ("+P.v+"). Revisa el orden. ":"Ruta al día"+(P.v?" ("+P.v+")":"")+". ")+'<button type="button" style="margin-left:6px;border:0;border-radius:8px;padding:4px 10px;font-weight:700" onclick="location.reload()">🔄 Buscar cambios</button>';
+   b.textContent=prev&&P.v&&prev!==P.v?"🔔 La oficina CAMBIÓ tu ruta ("+P.v+"). Revisa el orden. ":"Ruta al día"+(P.v?" ("+P.v+")":"")+". ";
+   const r=document.createElement("button");r.type="button";r.textContent="🔄 Buscar cambios";r.style.cssText="margin-left:6px;border:0;border-radius:8px;padding:4px 10px;font-weight:700";r.addEventListener("click",()=>location.reload());b.appendChild(r);
    document.body.insertBefore(b,document.body.firstChild)},0)}
  window.__P=P;window.__arranca();
 })).catch(e=>msg(fijo?"No se pudo cargar la ruta (¿sin internet o todavía no hay ruta de hoy?). Recarga en un momento o avisa a la oficina.":"El enlace está incompleto o dañado. Pide que te lo reenvíen completo."));
