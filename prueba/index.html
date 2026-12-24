@@ -1,0 +1,500 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zynrsBOGFwFbVCOKWhX2rP31W0/dcl2J9V/skjCBSCQ=' 'sha256-iQKV9G6dNanidlxvC38SnXYm3kAkbg1bUiOpSS1asTg='; style-src 'sha256-cBaGwsskpS143UzE9ohYd+mfhDX7jHTHTkCmqUDLEeE='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='../icono.png'><link rel='apple-touch-icon' href='../icono.png'>
+<style>
+:root{--marca:#f65912;--sobre:#111;--marcat:#b93c06;--negro:#0e0e10;--info:#4a4e57;--okt:#2e7d32;--badt:#c62828;--borde:#c9c9ce;--bg:#f4f4f5;--card:#fff;--tx:#1a1a1c;--mut:#66666d;--ok:#2e7d32;--warn:#f2b705;--bad:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e10;--card:#1d1d20;--tx:#f4f4f5;--mut:#a9a9b0;--marcat:#ff8347;--info:#cdced4;--okt:#63c46b;--badt:#ff8078;--borde:#55555c}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:calc(var(--barra,0px) - 80px);z-index:5;background:var(--negro);color:#fff;padding:12px 16px 8px;border-bottom:3px solid var(--marca)}
+header h1{font-size:17px;margin:0}.marca{display:flex;align-items:center;gap:12px}.logo{width:64px;height:64px;border-radius:12px;flex:none;display:block}header small{color:#ff8347}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:700;background:#2c2c30;color:#fff;font-size:14px}
+.tabs button.on{background:var(--marca);color:var(--sobre)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 16px}
+.sum div{background:var(--card);border-radius:10px;padding:8px;text-align:center;box-shadow:0 1px 3px #0002}
+.sum b{display:block;font-size:15px}.sum span{font-size:11px;color:var(--mut)}.sum .big{padding:12px 6px}.sum .big b{font-size:22px}.sum .big span{font-size:13px}.sum details{grid-column:1/-1}.sum summary{text-align:center;padding:8px;color:var(--mut);font-size:13px;cursor:pointer}.sum2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sum2 div{background:var(--card);border-radius:10px;padding:8px;text-align:center}.sum2 b{display:block;font-size:15px}.sum2 span{font-size:11px;color:var(--mut)}.sum2 .mal b{color:var(--badt)}.sum2 .bien b{color:var(--okt)}
+.est button{flex:1;padding:12px 6px;font-size:15px}.card{background:var(--card);margin:8px 16px;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0002;border-left:6px solid #ccc}
+.card.Entregado{border-color:var(--ok)}.card.No{border-color:var(--warn)}.card.Devuelto{border-color:var(--bad)}
+.top{display:flex;gap:10px;align-items:flex-start}.num{background:var(--marca);color:var(--sobre);border-radius:50%;min-width:34px;height:34px;display:grid;place-items:center;font-weight:800}
+.top .info{flex:1}.top .info b{font-size:15px}.dir{font-size:15px;font-weight:600;color:var(--tx);margin:2px 0}.nota{color:var(--marcat);font-weight:600;font-size:13px}.desc{color:var(--info);font-weight:600;font-size:13px}.conf{color:var(--okt);font-weight:700;font-size:13px}.noconf{color:var(--badt);font-weight:700;font-size:13px}
+.shr{background:var(--marca)!important;color:var(--sobre)!important}.grip{flex:none;-webkit-touch-callout:none;font-size:26px;line-height:34px;padding:0 6px;color:var(--mut);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.card.drag{position:relative;z-index:9;box-shadow:0 12px 30px #0006;transform:scale(1.03);transition:none;opacity:.97}.card{transition:transform .15s}
+.monto{font-weight:800;font-size:16px;color:var(--marcat);white-space:nowrap}
+.acts{display:flex;gap:6px;margin:8px 0}.acts a{flex:1;text-align:center;text-decoration:none;font-size:13px;padding:7px;border-radius:8px;background:#e6e6e9;color:#111;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.row button{border:1.5px solid var(--borde);background:transparent;color:var(--tx);border-radius:20px;padding:7px 11px;font-size:13px;font-weight:600}
+.row button.on{background:var(--marca);border-color:var(--marca);color:var(--sobre)}
+.row.est button.on{color:#fff}
+.row.est button.on[data-v=Entregado]{background:var(--ok);border-color:var(--ok)}
+.row.est button.on[data-v="No contesta"]{background:var(--warn);border-color:var(--warn);color:#111}
+.row.est button.on[data-v=Devuelto]{background:var(--bad);border-color:var(--bad)}
+.dudaf{display:inline-block;background:#fff3cd;color:#8a5a00;border:1.5px solid #e0a800;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;margin:4px 0}
+.row.est button.on[data-v="No confirmado"]{background:#6b6b6b;border-color:#6b6b6b}
+.dudas{margin:10px 16px 4px;padding:10px;border-radius:10px;background:#fff3cd;color:#5c3c00;border:1.5px solid #e0a800;font-size:14px}.dudas button{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 10px;border:1px solid #e0a800;border-radius:8px;background:#fff;color:#1a1a1c;font:inherit}.dudas button span{display:block;font-size:13px;color:#7a5200;margin-top:2px}[data-card]{scroll-margin-top:calc(var(--barra,0px) + 66px)}@media print{.dudas{display:none}}
+.lbl{font-size:11px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+footer{padding:12px 16px 40px;display:grid;gap:8px}
+.fin footer [hidden],footer [hidden]{display:none!important}
+footer button,footer a{display:block;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700}
+.firma{text-align:center;font-size:11px;color:var(--mut);margin-top:6px}
+.aviso{margin:10px 16px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a4b00;font-weight:700;font-size:13px}
+.acts a.off{opacity:.35;pointer-events:none}.ruta{margin:10px 16px 4px;padding:8px 10px;border-radius:10px;background:var(--card)}.ruta .acts{flex-wrap:wrap}.ruta .acts a{flex:1 1 45%;background:var(--marca);color:var(--sobre)}.ruta .det{font-size:11px;color:var(--mut)}@media print{.ruta{display:none}}.vacio{padding:20px;text-align:center;color:var(--mut)}
+.wa{background:#25d366;color:#fff}
+.row input.pe{flex:1;border:1.5px solid var(--borde);border-radius:10px;padding:8px;font-size:15px;background:transparent;color:var(--tx)}.row button:disabled{opacity:.35}.sum .det{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--mut);text-align:center}
+.sum .mal b{color:var(--badt)}.sum .bien b{color:var(--okt)}
+.alerta{margin-top:8px;padding:7px 9px;border-radius:8px;background:#fdecea;color:var(--bad);font-weight:700;font-size:13px}
+.hist{margin-top:6px;font-size:11px;color:var(--mut)}.fotos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.cam{border:1.5px solid var(--marcat);color:var(--marcat);border-radius:20px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer}.cam input{display:none}.cam.gal{background:var(--marca);border-color:var(--marca);color:var(--sobre)}.fotos .tip{flex-basis:100%;font-size:11px;color:var(--mut)}.fotos img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid #ccc}.fotos button{border:1.5px solid var(--borde);background:transparent;color:var(--tx);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:600}.wa2{display:block;margin:8px 0;padding:10px;border:0;border-radius:10px;background:#2c2c30;color:#fff;font-weight:700;font-size:14px;width:100%}@media print{.fotos,.wa2{display:none!important}}#rev ul{margin:6px 0;padding-left:18px;font-weight:400}#rev button{border:0;border-radius:8px;padding:6px 12px;font-weight:700;margin-top:4px}#rev pre{white-space:pre-wrap;word-break:break-all;font-size:10px;max-height:240px;overflow:auto;background:#fff;color:#222;padding:6px;border-radius:6px}
+.aviso.mal{background:#fdecea;color:var(--bad)}.gs{padding:0 16px;font-size:11px;color:var(--mut);text-align:center}.pr{display:none}
+@media print{@page{margin:12mm}:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#333;--marcat:#000;--info:#000;--okt:#000;--badt:#000}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#000}header{position:static;background:#fff;color:#000;padding:0 0 4px}header small{color:#000}.tabs,.acts,.row,.lbl,.hist,.alerta,.gs,.aviso,footer a,footer button{display:none!important}.pr{display:block;font-size:12px;margin-top:4px}.prt{font-size:16px;font-weight:800;margin:6px 0}.sum{padding:4px 0;break-inside:avoid}.sum div{box-shadow:none;border:1px solid #999}.card{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #999;border-left-width:6px;margin:6px 0;padding:8px;opacity:1!important}.num{border:1px solid #000;color:#000;background:#fff}footer{padding:8px 0}}.rs{background:transparent;color:var(--mut);border:1px solid #ccc!important}
+button{font-family:inherit}.tabs .sig{flex:0 0 auto;background:#fff;color:#111;padding:9px 14px}
+.barra{grid-column:1/-1;height:8px;width:100%;border:0;border-radius:8px;overflow:hidden;appearance:none;-webkit-appearance:none;background:var(--borde);display:block}.barra::-webkit-progress-bar{background:var(--borde)}.barra::-webkit-progress-value{background:var(--ok);border-radius:8px}.barra::-moz-progress-bar{background:var(--ok)}
+.card.sigue{border-color:var(--marca);box-shadow:0 0 0 2px var(--marca)}.sello{display:inline-block;background:var(--marca);color:var(--sobre);font-weight:800;font-size:12px;border-radius:8px;padding:3px 10px;margin-bottom:8px}
+.card .acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 2px}.card .acts i{font-style:normal;font-size:18px;line-height:1}
+.row.est{display:grid;grid-template-columns:1fr 1fr}.row.est button{min-height:46px}.row button{min-height:42px;padding:8px 14px}.cam,.fotos button{min-height:42px;display:inline-flex;align-items:center}
+.lbl,.hist,.sum span,.sum2 span,.ruta .det,.firma,.fotos .tip{font-size:12px}.fotos details{flex-basis:100%;font-size:12px;color:var(--mut)}.fotos summary{padding:6px 0;cursor:pointer}
+.lista{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;color:var(--tx);font:inherit;text-align:left;min-height:44px}.lista .num{background:var(--ok);color:#fff}.No .lista .num{background:var(--warn);color:#111}.Devuelto .lista .num{background:var(--bad)}.lista .info{flex:1;min-width:0}.lista b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista .info span{font-size:13px;color:var(--mut)}.card.corta{padding:6px 12px;opacity:1}.menos{border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:10px 0 2px;width:100%}
+.rep table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:8px}.rep th,.rep td{padding:8px;text-align:right;border-bottom:1px solid var(--borde);font-variant-numeric:tabular-nums}.rep th:first-child,.rep td:first-child{text-align:left}.rep th{font-size:12px;color:var(--mut)}.rep tr.tot td{font-weight:800}.rep p{font-size:13px;margin:6px 0}.rep button{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;background:var(--marca);color:var(--sobre)}
+footer{grid-template-columns:1fr 1fr}footer>*{grid-column:1/-1}footer #cpy,footer #fts{grid-column:auto;margin:0}
+@media print{.lista,.menos,.sello,.rep button,.barra{display:none!important}.card.corta .info,.card.corta .top{display:flex}header{top:0}}
+</style></head><body>
+<header><div class="marca"><img class="logo" src="data:image/jpeg;base64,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" alt="Logo de Confía Envíos"><div><h1>Confía Envíos · Control de rutas</h1><small>PRUEBA con datos inventados · <span id="fch"></span></small></div></div>
+<div class="tabs" id="tabs"></div></header>
+<div id="aviso" class="aviso" hidden></div><div id="err" class="aviso mal" hidden></div><div id="conf" class="aviso" hidden></div><div id="rev" class="aviso" hidden></div>
+<div class="sum" id="sum"></div><div id="gs" class="gs"></div><div id="list"></div>
+<datalist id="motivos"><option value="Entregar más tarde / en la noche"><option value="No estaba en casa"><option value="No contestó el teléfono"><option value="Dirección errada o no se encontró"><option value="Cliente canceló"><option value="Cliente no tenía el dinero"><option value="Cambió la fecha de entrega"><option value="Rechazó en la puerta: no era lo que pidió"><option value="Se entrega otro día (confirmado con la clienta)"></datalist>
+<footer><a class="wa" id="wa" href="#" rel="noopener">📲 Enviar resumen por WhatsApp</a>
+<button type="button" class="wa2" id="cpy">📋 Copiar resumen</button>
+<button type="button" class="wa2" id="fts">📤 Enviar fotos</button>
+<button type="button" class="wa2 shr" id="shr">🔗 Compartir esta ruta</button>
+<button type="button" class="rs" id="bor" hidden>🗑 La oficina ya cerró: borrar marcas y fotos de este celular</button>
+<button type="button" class="rs" id="rs">Reiniciar marcas</button>
+<div class="firma">Sistema desarrollado por Jorge · ZionQuant<br>Uso exclusivo de Mookamariel · Confía Envíos · © 2026<br>Uso interno: no reenviar. Contiene datos personales (Ley 1581 de 2012). No reenvíes este enlace.</div></footer>
+<script>
+"use strict";
+window.__arranca=function(){
+const P_=window.__P, DATA=P_.d, FECHA=P_.f, FISO=P_.i, MODO=P_.m, ARCH=P_.a;
+// Una clave por archivo: las marcas del TODOS y de cada domiciliario no se mezclan aunque se abran en el mismo equipo.
+const KEY="ctl3_"+FISO+"_"+ARCH, KREV=KEY+"_revision", KOLD="ctl2_"+FISO, HMAX=50;
+const OFI=MODO==="oficina";
+// Ruta vencida (desde 2 días después de la entrega): no deja navegar ni marcar, pero el cuadre y las fotos se pueden recuperar hasta que se borren a mano.
+const VENC=(()=>{const c=new Date(FISO+"T23:59:59");c.setDate(c.getDate()+1);return new Date()>c})();
+// ---- Fotos (QR / comprobantes): se toman con la cámara y quedan en este equipo, comprimidas ----
+const KFOT=KEY+"_fotos", FMAX=3; let FT={};
+try{const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))Object.keys(x).forEach(k=>{if(Array.isArray(x[k])){const l=x[k].filter(d=>typeof d==="string"&&d.startsWith("data:image/"));if(l.length)FT[k]=l}})}catch(e){FT={}}
+// Celular sin espacio: se borran solo las FOTOS de rutas ya vencidas, la más vieja primero, y se reintenta. Nunca las marcas ni la ruta abierta.
+function liberar(){const l=new Date();l.setDate(l.getDate()-2);const f=l.getFullYear()+"-"+("0"+(l.getMonth()+1)).slice(-2)+"-"+("0"+l.getDate()).slice(-2);let v=null;
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^ctl3_(\d{4}-\d{2}-\d{2})_.+_fotos$/.exec(k||"");if(m&&m[1]<=f&&k!==KFOT&&(!v||m[1]<v[0]))v=[m[1],k]}
+ if(!v)return false;localStorage.removeItem(v[1]);const c=document.getElementById("conf");c.hidden=false;c.textContent="ℹ El celular estaba sin espacio: se borraron las fotos viejas del "+v[0].split("-").reverse().join("/")+". Las marcas siguen guardadas.";return true}
+function poner(k,v){for(;;){try{localStorage.setItem(k,v);return true}catch(e){try{if(!(e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22))||!liberar())return false}catch(x){return false}}}}
+function guardarFotos(){return poner(KFOT,JSON.stringify(FT))}
+// Se lee como data: (la política de seguridad del archivo solo deja mostrar imágenes data:).
+function comprimir(file){return new Promise((ok,mal)=>{const fr=new FileReader();fr.onerror=mal;
+ fr.onload=()=>{const im=new Image();
+  im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
+   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+   ok(c.toDataURL("image/jpeg",0.6))};
+  im.onerror=mal;im.src=fr.result};
+ fr.readAsDataURL(file)})}
+function aArchivo(d,n){const b=atob(d.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+ return new File([a],n,{type:"image/jpeg"})}
+const limpio=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,40);
+async function compartir(ids){const files=[],txt=[];
+ ids.forEach(id=>{const p=PEDIDOS[id],l=FT[id]||[];if(!p||!l.length)return;const s=st[id]||{};
+  l.forEach((d,i)=>files.push(aArchivo(d,"Parada_"+(p.parada||"-")+"_"+limpio(p.cliente)+(l.length>1?"_"+(i+1):"")+".jpg")));
+  txt.push((p.parada||"-")+". "+p.cliente+": "+(s.e||"Pendiente")+(s.p?" ("+pagoTxt(s,num(p.monto))+")":"")+" "+fmt(cob(s,num(p.monto))))});
+ if(!files.length){alert("No hay fotos para enviar.");return}
+ const data={files,text:"📷 "+DATA[g].dom+" · "+FECHA+"\n"+txt.join("\n")};
+ if(!(navigator.canShare&&navigator.canShare({files}))){alert("Este navegador no deja compartir fotos desde el archivo. Ábrelo en Chrome (Android) o Safari (iPhone).");return}
+ try{await navigator.share(data)}catch(e){if(e&&e.name!=="AbortError")alert("No se pudo compartir: "+e.message)}}
+const PAG=["Efectivo","QR","Nequi","Daviplata","Mixto"], DIG=["QR","Nequi","Daviplata"], EST=["Entregado","No contesta","Devuelto","No confirmado"];
+const $=id=>document.getElementById(id);
+const ESC={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>ESC[c]);
+const okUrl=u=>/^https:\/\/(www\.google\.com\/maps\/|waze\.com\/ul\?)/.test(String(u))?String(u):"";
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+// En iPhone la vista previa de WhatsApp/Archivos bloquea los enlaces a pestaña nueva: se abre la app directamente.
+const mapsUrl=p=>okUrl(p.mapa);
+const wazeUrl=p=>okUrl(p.waze);
+// Ruta completa: en el navegador del celular Google Maps admite 3 paradas intermedias + destino, así que se parte en tramos de 4.
+// Se saltan las paradas ya Entregadas o Devueltas. Waze no admite varias paradas en un enlace.
+const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
+const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
+const TRAMO=4, ORIGEN=P_.o||"";
+function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"?9:D==="Josué"||D==="Gerardo"?Math.min(9,Math.max(1,Math.ceil(ps.length/2))):TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12). Josué y Gerardo: su ruta en 2 tramos (Jorge, 23/12)
+ const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
+ for(let i=0;i<q.length;i+=T){const t=q.slice(i,i+T),dst=t[t.length-1],via=t.slice(0,-1);
+  // Antes de la primera entrega la ruta sale desde la casa de Maigo; después, desde donde esté el domiciliario.
+  const o=(i===0&&!ps.some(p=>(st[p.id]||{}).e))?ORIGEN:"";
+  const url=false?""
+   // Formato oficial (api=1): la app de Maps en Android sí toma todas las paradas; el formato /dir/a/b/c solo abría una.
+   :"https://www.google.com/maps/dir/?api=1"+(o?"&origin="+encodeURIComponent(o):"")+"&destination="+encodeURIComponent(dst.q)+(via.length?"&waypoints="+via.map(p=>encodeURIComponent(p.q)).join("%7C"):"")+"&travelmode=driving";
+  out.push({url,de:t[0]._pos||t[0].parada||"–",a:dst._pos||dst.parada||"–",n:t.length})}
+ return out}
+// ---- Orden propio del domiciliario (solo en este celular) ----
+function kOrd(){return KEY+"_orden_"+g}
+// Si el orden guardado no es una lista válida, se usa el de la oficina (las marcas van aparte y no se tocan).
+function ordenGuardado(){try{const o=JSON.parse(localStorage.getItem(kOrd())||"null");if(!Array.isArray(o))return null;const l=o.filter(i=>typeof i==="string");return l.length?l:null}catch(e){return null}}
+function ordenados(){const base=DATA[g].pedidos,o=ordenGuardado()||[];
+ const pos=new Map(o.map((id,i)=>[id,i]));const ps=base.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e3+base.indexOf(a))-(pos.has(b.id)?pos.get(b.id):1e3+base.indexOf(b)));
+ ps.forEach((p,i)=>p._pos=i+1);return ps}
+function mover(id,d){const ps=ordenados(),i=ps.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=ps.length)return;
+ [ps[i],ps[j]]=[ps[j],ps[i]];try{localStorage.setItem(kOrd(),JSON.stringify(ps.map(p=>p.id)))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
+function ordenPropio(){return !!ordenGuardado()}
+const fmt=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-CO");
+// Monto válido: número finito y no negativo. Si no, NO se corrige: se marca y no entra en los totales.
+const num=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
+// Pago dividido (Mixto): parte en efectivo (pe) y el resto digital (pd). Devuelve [[método,valor],...] o null si está incompleto.
+// Lo cobrado (s.c) se fija al marcar el pago: si la oficina cambia el valor después, el recaudo no se mueve y sale la diferencia.
+const SINC="Sin cobro"; // cierre de los pedidos de $0
+const cob=(s,m)=>s.p&&num(s.c)!==null?s.c:m;
+const dif=(s,m)=>s.p&&m!==null&&num(s.c)!==null?m-s.c:0;
+function partes(s,m){if(!s.p)return null;m=cob(s,m);if(s.p===SINC)return m===0?[]:null;if(s.p!=="Mixto")return m===null?null:[[s.p,m]];
+ if(m===null||!Number.isInteger(s.pe)||s.pe<=0||s.pe>=m||!DIG.includes(s.pd))return null;return[["Efectivo",s.pe],[s.pd,m-s.pe]]}
+function pagoTxt(s,m){if(!s.p)return "";if(s.p!=="Mixto")return s.p;const pt=partes(s,m);
+ return pt?"Efectivo "+fmt(pt[0][1])+" + "+pt[1][0]+" "+fmt(pt[1][1]):"PAGO DIVIDIDO INCOMPLETO"}
+const hora=()=>new Date().toLocaleString("es-CO",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const horaC=()=>new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});
+const addH=(s,t,m)=>{s.h=s.h||[];s.h.push({t,m});if(s.h.length>HMAX)s.h.splice(0,s.h.length-HMAX)};
+const GRUPOS=Object.keys(DATA);
+const PEDIDOS={};GRUPOS.forEach(g=>DATA[g].pedidos.forEach(p=>{PEDIDOS[p.id]=p}));
+const nom=k=>PEDIDOS[k]?(PEDIDOS[k].parada||"-")+". "+PEDIDOS[k].cliente:"Pedido "+k;
+// ---- Almacenamiento: toda lectura/escritura se comprueba ----
+function leer(k){try{return{ok:true,v:localStorage.getItem(k)}}catch(e){return{ok:false,v:null}}}
+function escribir(k,v){try{return poner(k,v)&&localStorage.getItem(k)===v}catch(e){return false}}
+function estado(ok,msg){const e=$("err"),gs=$("gs");
+ if(ok){e.hidden=true;gs.textContent="✔ Guardado y comprobado en este equipo · "+hora()}
+ else{e.hidden=false;e.textContent=msg||"⚠ NO SE PUDO GUARDAR. La última marca está solo en pantalla: no cierres el archivo. Envía el resumen por WhatsApp para no perder la información y ábrelo en Chrome o Safari.";gs.textContent="✖ Sin guardar"}}
+// ---- Carga y revisión de marcas: nada se borra en silencio ----
+let st={},ver=0,rev=[],revOk=null,ultimoCrudo="",bloqueo=false;
+function validar(raw,legado){const out={},r=[];
+ Object.keys(raw).forEach(k=>{const s=raw[k];
+  if(!PEDIDOS[k]){if(!legado)r.push({k,m:"Marca de un pedido que no está en este archivo (no se cuenta)"});return}
+  if(!s||typeof s!=="object"||Array.isArray(s)){r.push({k,m:"Marca con formato inválido (no se cuenta)"});return}
+  const n={h:Array.isArray(s.h)?s.h.filter(x=>x&&typeof x==="object").slice(-HMAX).map(x=>({t:String(x.t||"").slice(0,40),m:String(x.m||"").slice(0,200)})):[]};
+  if(s.e!==undefined){if(EST.includes(s.e))n.e=s.e;else r.push({k,m:"Estado no válido «"+String(s.e).slice(0,30)+"» (no se cuenta)"})}
+  if(n.e&&typeof s.te==="string")n.te=s.te.slice(0,20);
+  if(typeof s.ob==="string"&&s.ob.trim()&&(n.e==="Devuelto"||n.e==="No contesta"))n.ob=s.ob.trim().slice(0,120);  // el motivo se conserva al abrir
+  if(s.p!==undefined){
+   if(!PAG.includes(s.p)&&s.p!==SINC)r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
+   else if(n.e!=="Entregado"){r.push({k,m:"Tenía pago "+s.p+" sin estar Entregado: el pago no se cuenta"});addH(n,hora(),"Pago "+s.p+" no contado al abrir: el pedido no estaba Entregado")}
+   else{n.p=s.p;if(n.p==="Mixto"){if(Number.isInteger(s.pe)&&s.pe>0)n.pe=s.pe;if(DIG.includes(s.pd))n.pd=s.pd}
+    if(num(s.c)!==null)n.c=s.c;else if(s.cq!==true&&s.c===undefined){const m=num(PEDIDOS[k].monto);if(m!==null)n.c=m}  // marca anterior a este cambio: el id incluye el valor, así que es el mismo
+    if(s.cq===true||(s.c!==undefined&&num(s.c)===null))n.cq=true}}
+  if(s.v!==undefined&&s.v!==false){if(s.v===true&&n.e==="Entregado"&&n.p&&partes(n,num((PEDIDOS[k]||{}).monto)))n.v=true;else r.push({k,m:"Verificación de oficina sin entrega y pago válidos (no se cuenta)"})}
+  out[k]=n});
+ return{st:out,rev:r}}
+function cargar(){
+ const a=leer(KEY);let crudo=a.v||"",legado=false;
+ if(!a.ok)estado(false,"⚠ El navegador no deja usar el almacenamiento: las marcas NO se guardarán. Ábrelo en Chrome o Safari.");
+ if(!crudo){const o=leer(KOLD);if(o.ok&&o.v){crudo=o.v;legado=true}}
+ ultimoCrudo=crudo;
+ let raw={},r=[];
+ if(crudo){try{raw=JSON.parse(crudo)}catch(e){raw=null}}
+ if(!raw||typeof raw!=="object"||Array.isArray(raw)){r.push({k:"",m:"Las marcas guardadas estaban dañadas y no se pudieron leer"});raw={}}
+ let datos=raw,v=0;
+ if(!legado&&raw.d&&typeof raw.d==="object"&&!Array.isArray(raw.d)){datos=raw.d;v=Number(raw._v)||0}
+ const x=validar(datos,legado);st=x.st;ver=v;rev=r.concat(x.rev);
+ if(rev.length){revOk=respaldar("revisión al abrir",crudo,rev)}else revOk=null;
+ // Sin copia comprobada no se sobrescriben las marcas originales.
+ bloqueo=rev.length>0&&!revOk;
+ return legado}
+// ---- Pedido corregido por la oficina: su id cambia, pero las marcas y fotos pasan al pedido corregido ----
+// Se guarda una huella (no los datos) de cada campo. Solo se pasa si coinciden 2 o más campos, incluido nombre o teléfono, y hay una única pareja.
+const KHUE=KEY+"_huellas";
+function huella(p){const h=(t,l)=>{t=String(t==null?"":t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");if(!t)return"";
+  let a=5381,b=52711;for(const c of l+t){const x=c.codePointAt(0);a=(a*33^x)>>>0;b=(b*31+x)>>>0}return a.toString(36)+b.toString(36)};
+ return[h(p.cliente,"c"),h(p.telefono,"t"),h(p.direccion,"d"),h(p.monto,"m")]}
+function parecido(a,b){const q=a.map((x,i)=>!!x&&x===b[i]);return(q[0]||q[1])&&q.filter(Boolean).length>=2}
+function objeto(k){try{const x=JSON.parse(localStorage.getItem(k)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}}
+function migrar(){const hue=objeto(KHUE),crudo=leer(KEY).v||"",todo=objeto(KEY),d=todo.d&&typeof todo.d==="object"&&!Array.isArray(todo.d)?todo.d:{};
+ const viejos=Object.keys(hue).filter(k=>!PEDIDOS[k]&&Array.isArray(hue[k])),libres=Object.keys(PEDIDOS).filter(k=>!hue[k]&&!d[k]&&!FT[k]);
+ const cand=viejos.map(v=>[v,libres.filter(n=>parecido(hue[v],huella(PEDIDOS[n])))]);
+ const pares=cand.filter(([,l])=>l.length===1&&cand.filter(([,m])=>m.includes(l[0])).length===1).map(([v,l])=>[v,l[0]]);
+ const conMarca=pares.filter(([v])=>d[v]||FT[v]);let revisar=0,ok=true;
+ if(conMarca.length)ok=respaldar("pedido corregido por la oficina",crudo,[]);
+ if(ok&&pares.length){
+  conMarca.forEach(([v,n])=>{const s=d[v];if(!s||typeof s!=="object")return;delete d[v];d[n]=s;if(!Array.isArray(s.h))s.h=[];
+   const cambio=hue[v][3]!==huella(PEDIDOS[n])[3];if(cambio){revisar++;delete s.v;if(s.p&&num(s.c)===null)s.cq=true}
+   addH(s,hora(),"La oficina corrigió el pedido: se conservaron las marcas"+(cambio?". Cambió el valor: revisar el pago":""))});
+  if(conMarca.some(([,n])=>d[n])){ok=escribir(KEY,JSON.stringify(Object.assign(todo,{_v:(Number(todo._v)||0)+1,d})))}
+  if(ok){const fotos=conMarca.filter(([v])=>FT[v]);fotos.forEach(([v,n])=>{FT[n]=FT[v];delete FT[v]});if(fotos.length)guardarFotos();
+   const pasa=new Map(pares);
+   GRUPOS.forEach(x=>{const k=KEY+"_orden_"+x;try{const o=JSON.parse(localStorage.getItem(k)||"null");if(Array.isArray(o))localStorage.setItem(k,JSON.stringify(o.map(i=>pasa.get(i)||i)))}catch(e){}});
+   const kb=KEY+"_borr",b=objeto(kb);if(pares.some(([v])=>b[v])){pares.forEach(([v,n])=>{if(b[v]){b[n]=b[v];delete b[v]}});escribir(kb,JSON.stringify(b))}}}
+ if(!ok)return"";
+ const nue={};Object.keys(PEDIDOS).forEach(k=>nue[k]=huella(PEDIDOS[k]));
+ viejos.forEach(k=>{if((d[k]||FT[k])&&!pares.some(([v])=>v===k))nue[k]=hue[k]});
+ escribir(KHUE,JSON.stringify(nue));
+ return conMarca.length?"ℹ La oficina corrigió "+conMarca.length+" pedido(s) que ya tenías marcado(s). Se conservaron las marcas y las fotos."+(revisar?" En "+revisar+" cambió el valor: el efectivo sigue con lo que cobraste; mira la diferencia.":""):""}
+function respaldos(){const r=leer(KREV);if(!r.ok||!r.v)return[];try{const l=JSON.parse(r.v);return Array.isArray(l)?l:[]}catch(e){return[]}}
+function respaldar(motivo,crudo,hallazgos){const l=respaldos();
+ l.push({motivo,fecha:new Date().toISOString(),original:crudo,hallazgos:hallazgos||[]});
+ const ok=escribir(KREV,JSON.stringify(l.slice(-20)));
+ return ok&&respaldos().some(b=>b.original===crudo)}
+function externo(){const a=leer(KEY);if(!a.ok||!a.v||a.v===ultimoCrudo)return false;let x=null;try{x=JSON.parse(a.v)}catch(e){return true}
+ return !(x&&typeof x==="object")||(Number(x._v)||0)!==ver}
+function save(){if(bloqueo){estado(false,"⚠ NO SE GUARDA NADA: hay marcas con problemas y no se pudo guardar su copia. Para no perder las originales, avisa a la oficina antes de seguir marcando.");return false}
+ const s=JSON.stringify({_v:ver+1,_t:new Date().toISOString(),archivo:ARCH,d:st});
+ if(escribir(KEY,s)){ver++;ultimoCrudo=s;estado(true);return true}
+ estado(false);return false}
+function recargar(msg){cargar();const c=$("conf");c.hidden=false;c.textContent=msg;draw();revision()}
+// ---- Cambios: cada uno queda en el historial del pedido ----
+function cambiar(id,c,v){
+ if(externo()){recargar("⚠ Este archivo se modificó en otra pestaña o ventana. Se cargaron esos cambios y tu última marca NO se aplicó: vuelve a marcarla.");return}
+ const s=st[id]=st[id]||{h:[]};const t=hora();
+ if(c==="e"){const nu=s.e===v?undefined:v;
+  addH(s,t,"Entrega: "+(s.e||"Pendiente")+" → "+(nu||"Pendiente"));
+  if(nu!=="Entregado"&&s.p){addH(s,t,"Pago "+s.p+" anulado: ya no está Entregado");delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq}
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu){s.e=nu;s.te=horaC()}else{delete s.e;delete s.te}}
+ else if(c==="p"){if(s.e!=="Entregado")return;const nu=s.p===v?undefined:v,m=num(PEDIDOS[id].monto);if(nu===SINC&&m!==0)return;
+  addH(s,t,"Pago: "+(s.p||"sin método")+" → "+(nu||"sin método"));
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu){if(!s.p){delete s.c;delete s.cq;if(m!==null)s.c=m}s.p=nu}else{delete s.p;delete s.c;delete s.cq}if(nu!=="Mixto"){delete s.pe;delete s.pd}}
+ else if(c==="pd"||c==="pe"){if(s.e!=="Entregado"||s.p!=="Mixto")return;
+  const m=cob(s,num(PEDIDOS[id].monto));let nu=v;
+  if(c==="pe"){nu=parseInt(String(v).replace(/\D/g,""),10);if(!(nu>0&&(m===null||nu<m))){alert("El efectivo debe ser mayor que $0 y menor que el valor del pedido ("+fmt(m)+")");draw();return}}
+  else if(s.pd===v)nu=undefined;
+  addH(s,t,(c==="pe"?"Efectivo del pago dividido: ":"Parte digital: ")+(s[c]!==undefined?(c==="pe"?fmt(s[c]):s[c]):"—")+" → "+(nu!==undefined?(c==="pe"?fmt(nu):nu):"—"));
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu!==undefined)s[c]=nu;else delete s[c]}
+ else if(c==="c"){const m=num(PEDIDOS[id].monto);if(!s.p||m===null||!(dif(s,m)||s.cq))return;
+  addH(s,t,"Cobro corregido: "+(num(s.c)!==null?fmt(s.c):"sin dato")+" → "+fmt(m));delete s.cq;
+  if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if((s.p===SINC)!==(m===0)){delete s.p;delete s.c;delete s.pe;delete s.pd}  // pasó de $0 a cobro (o al revés): hay que marcar cómo pagó
+  else{s.c=m;if(s.pe>=m)delete s.pe}}
+ else if(c==="ob"){const nu=String(v||"").trim().slice(0,120);if(nu===(s.ob||""))return;
+  addH(s,t,"Motivo: "+(s.ob||"—")+" → "+(nu||"—"));if(nu)s.ob=nu;else delete s.ob}
+ else if(c==="v"){if(!OFI||s.e!=="Entregado"||!partes(s,num(PEDIDOS[id].monto)))return;
+  if(s.v){delete s.v;addH(s,t,"Verificación de oficina retirada")}else{s.v=true;addH(s,t,"Verificado en oficina ("+pagoTxt(s,num(PEDIDOS[id].monto))+")")}}
+ $("conf").hidden=true;save();draw()}
+// ---- Cálculo del recaudo ----
+function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv:0,m:{Efectivo:0,QR:0,Nequi:0,Daviplata:0},reg:0,conc:0,dif:0,difM:0,falt:[]};
+ ps.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),et=(p.parada||"-")+". "+p.cliente;
+  if(m===null){r.inv++;r.falt.push(et+": monto inválido")}
+  if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
+  if(s.e==="No confirmado"){r.nconf=(r.nconf||0)+1;r.falt.push(et+": NO CONFIRMADO, falta resolver");return}
+  if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");return}
+  if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");return}
+  r.ent++;
+  if(!s.p){r.sinp++;r.sinpM+=m||0;r.falt.push(et+(m===0?": pedido de $0, falta marcar «Sin cobro»":": entregado SIN método de pago"));return}
+  const c=cob(s,m),d=dif(s,m);
+  if(d){r.dif++;r.difM+=d}
+  if((d||s.cq)&&!s.v)r.falt.push(et+(d?": se cobró "+fmt(c)+" y ahora vale "+fmt(m)+", revisar la diferencia de "+fmt(d):": cambió el valor después de cobrar, confirmar cuánto se cobró"));
+  if(c===null)return;
+  const pt=partes(s,m);if(!pt){r.sinp++;r.sinpM+=c;r.falt.push(et+": pago dividido incompleto");return}
+  pt.forEach(([k,v])=>{r.m[k]+=v});if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length){r.sinf=(r.sinf||0)+1;r.falt.push(et+": pago digital SIN foto del comprobante")}r.reg+=c;if(s.v)r.conc+=c;else if(OFI)r.falt.push(et+": falta verificar en oficina")});
+ r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;r.pagoDom=r.ent*pagoDe();r.entregar=r.ef-r.pagoDom;
+ r.pc=r.reg-r.conc+r.sinpM;
+ r.ok=OFI&&r.falt.length===0&&r.pc===0;
+ return r}
+let g=GRUPOS[0];
+function tabs(){$("tabs").innerHTML=GRUPOS.map((r,i)=>`<button type="button" data-act="tab" data-i="${i}" class="${r===g?"on":""}">${esc(DATA[r].dom)} · ${esc(DATA[r].ruta)}</button>`).join("");
+ const n=VENC?null:siguiente(ordenados());if(n)$("tabs").innerHTML+=`<button type="button" class="sig" data-act="ir" data-id="${esc(n.id)}">Sigue: ${esc(n._pos)} ▾</button>`}
+// Siguiente parada: la primera sin marcar, en el orden que lleva la persona.
+function siguiente(ps){return ps.find(p=>!(st[p.id]||{}).e)}
+// Parada cerrada sin nada pendiente: se muestra en una línea. En oficina se cierra solo cuando está verificada.
+const AB=new Set();
+function cerrada(p){const s=st[p.id]||{},m=num(p.monto);if(!s.e||s.e==="No confirmado"||m===null)return false;
+ if(s.e!=="Entregado")return !!s.ob;
+ const pt=partes(s,m);if(!s.p||!pt||dif(s,m)||s.cq)return false;
+ if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length)return false;
+ return !OFI||!!s.v}
+// ---- Reporte del día: por domiciliario, por proveedora y lo que no se entregó. Sale de las mismas marcas y de calc(). ----
+function reporte(gs){const dom=gs.map(x=>({n:DATA[x].dom,r:calc(DATA[x].pedidos)})),pv={},no=[];let falta=0;
+ gs.forEach((x,i)=>{falta+=dom[i].r.falt.length;DATA[x].pedidos.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),k=p.prov||"Por confirmar",q=pv[k]=pv[k]||{ent:0,n:0,ef:0,dg:0,sin:0};q.n++;
+  if(s.e==="Entregado"){q.ent++;const pt=partes(s,m);if(pt)pt.forEach(([a,v])=>{if(a==="Efectivo")q.ef+=v;else q.dg+=v});else q.sin++}
+  else no.push({c:p.cliente,d:DATA[x].dom,e:s.e||"Sin marcar",o:s.ob||""})})});
+ return {dom,pv,no,falta}}
+function reporteHtml(R){const S=(l,f)=>l.reduce((a,x)=>a+f(x),0),P=Object.entries(R.pv);
+ return `<table><tr><th>Domiciliario</th><th>Entregó</th><th>Digital</th><th>Entrega en efectivo</th></tr>${R.dom.map(d=>`<tr><td>${esc(d.n)}</td><td>${d.r.ent}/${d.r.n}</td><td>${fmt(d.r.dg)}</td><td>${fmt(d.r.entregar)}</td></tr>`).join("")}${R.dom.length>1?`<tr class="tot"><td>Total</td><td>${S(R.dom,d=>d.r.ent)}/${S(R.dom,d=>d.r.n)}</td><td>${fmt(S(R.dom,d=>d.r.dg))}</td><td>${fmt(S(R.dom,d=>d.r.entregar))}</td></tr>`:""}</table>
+ <table><tr><th>Proveedora</th><th>Entregó</th><th>Efectivo</th><th>Digital</th></tr>${P.map(([k,q])=>`<tr><td>${esc(k)}${q.sin?" ⚠":""}</td><td>${q.ent}/${q.n}</td><td>${fmt(q.ef)}</td><td>${fmt(q.dg)}</td></tr>`).join("")}</table>
+ <p class="det">El efectivo por domiciliario ya tiene descontado su pago. El de proveedora es lo cobrado, sin descontar domicilios.</p>
+ ${R.falta?`<p class="nota">⚠ Reporte incompleto: ${R.falta} punto(s) por resolver.</p>`:""}
+ ${R.no.length?`<p><b>Sin entregar (${R.no.length})</b></p>${R.no.map(x=>`<p>${esc(x.c)} · ${esc(x.d)} · ${esc(x.e)}${x.o?": "+esc(x.o):""}</p>`).join("")}`:""}
+ <button type="button" data-act="rep">📊 Enviar reporte del día</button>`}
+function reporteTxt(R){return `*Reporte del día · ${FECHA}*\n${R.falta?"⚠ INCOMPLETO: "+R.falta+" punto(s) por resolver\n":""}\n*Domiciliarios*\n${R.dom.map(d=>`${d.n}: ${d.r.ent} de ${d.r.n} entregados · efectivo a entregar ${fmt(d.r.entregar)} · digital ${fmt(d.r.dg)}`).join("\n")}\n\n*Proveedoras* (sin descontar domicilios)\n${Object.entries(R.pv).map(([k,q])=>`${k}: ${q.ent} de ${q.n} entregados · efectivo ${fmt(q.ef)} · digital ${fmt(q.dg)}${q.sin?" · "+q.sin+" sin forma de pago":""}`).join("\n")}${R.no.length?"\n\n*Sin entregar*\n"+R.no.map(x=>`- ${x.c} (${x.d}): ${x.e}${x.o?", "+x.o:""}`).join("\n"):""}`}
+function botones(id,campo,lista,actual,off){return lista.map(v=>`<button type="button" data-act="set" data-id="${esc(id)}" data-c="${esc(campo)}" data-v="${esc(v)}" class="${actual===v?"on":""}"${off?" disabled":""}>${esc(v)}</button>`).join("")}
+// Paradas abiertas con un dato por confirmar: se listan arriba para resolverlas antes de salir.
+function porConfirmar(ps){return ps.filter(p=>{const e=(st[p.id]||{}).e;return e==="No confirmado"||(!e&&/confirmar/i.test(p.notas||""))})}
+function draw(){
+ if(!g){$("list").innerHTML='<p class="vacio">No hay pedidos en este archivo.</p>';return}
+ tabs();const ps=ordenados(),r=calc(ps),sg=siguiente(ps);
+ const tr=VENC?[]:tramos(ps);
+ const du=VENC?[]:porConfirmar(ps);
+ $("list").innerHTML=(du.length?`<div class="dudas"><b>❓ ${du.length} parada${du.length>1?"s":""} por confirmar</b>${du.map(p=>`<button type="button" data-act="ir" data-id="${esc(p.id)}"><b>${esc(p._pos)}. ${esc(p.cliente)} · ${num(p.monto)===null?"¿?":esc(fmt(p.monto))}</b><span>${esc(p.notas||"Marcada como No confirmado")}</span></button>`).join("")}</div>`:"")+(tr.length?`<div class="ruta"><div class="lbl">🗺️ Ruta completa en Google Maps (en orden, sin las ya entregadas)</div><div class="acts">${tr.map((t,i)=>`<a href="${esc(t.url)}"${' target="_blank" rel="noopener noreferrer"'}>${tr.length>1?"Tramo "+(i+1)+": ":""}${t.n>1?"paradas "+esc(t.de)+" a "+esc(t.a)+" ("+t.n+")":"parada "+esc(t.de)}</a>`).join("")}</div>${tr.length>1?'<div class="det">Al terminar un tramo, abre el siguiente. Maps sale desde donde estés.</div>':""}</div>`:"")+(!VENC&&ordenPropio()?'<div class="det">↕ Estás usando tu propio orden. <button type="button" data-act="ordreset">Volver al orden original</button></div>':'')+`<div class="pr prt">Ruta ${esc(DATA[g].ruta)} · ${esc(DATA[g].dom)} · ${esc(FECHA)}</div>`+ps.map(p=>{const s=st[p.id]||{},m=num(p.monto);
+  const tel=String(p.telefono||"").replace(/\D/g,""),telOk=/^3\d{9}$/.test(tel);
+  const maps=mapsUrl(p),waze=wazeUrl(p),ext=1;
+  const a=(ok,href,txt,ext)=>{const [ic,...t]=txt.split(" "),h=`<i>${esc(ic)}</i>${esc(t.join(" "))}`;return ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${h}</a>`:`<a class="off" aria-disabled="true">${h}</a>`};
+  if(VENC)return `<div class="card ${esc((s.e||"").split(" ")[0])}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="info"><b>${esc(p.cliente)}</b><div class="desc">${esc(s.e||"Pendiente")}${s.te?" a las "+esc(s.te):""}${s.p?" · "+esc(pagoTxt(s,m)):""}</div>${s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}</div><div class="monto">${m===null?"¿?":fmt(cob(s,m))}</div></div>${(FT[p.id]||[]).length?`<div class="fotos">${FT[p.id].map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button></div>`:""}</div>`;
+  const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
+  const fin=cerrada(p),impr=`<div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>`;
+  if(fin&&!AB.has(p.id))return `<div class="card corta ${esc(s.e.split(" ")[0])}" data-card="${esc(p.id)}"><button type="button" class="lista" data-act="abrir" data-id="${esc(p.id)}" aria-expanded="false"><span class="num">${esc(p._pos)}</span><span class="info"><b>${esc(p.cliente)}</b><span>${s.e==="Entregado"?"✓ "+esc(pagoTxt(s,m)):esc(s.e)+": "+esc(s.ob)}${s.te?" · "+esc(s.te):""}</span></span><span class="monto">${m===0?"0 cobro":fmt(cob(s,m))}</span></button><div class="pr"><b>${esc(p._pos)}. ${esc(p.cliente)}</b> · ${fmt(cob(s,m))}<br>${esc(p.direccion)}</div>${impr}</div>`;
+  return `<div class="card ${esc((s.e||"").split(" ")[0])}${sg&&sg.id===p.id?" sigue":""}" data-card="${esc(p.id)}">${sg&&sg.id===p.id?'<div class="sello">SIGUIENTE PARADA</div>':""}<div class="top"><div class="num">${esc(p._pos)}</div><div class="grip" aria-label="Mantén presionado y arrastra para cambiar el orden">⠿</div>
+  <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${p.barrio||p.localidad?`<div class="desc">📍 ${esc([p.barrio,p.localidad].filter(Boolean).join(" · "))}</div>`:""}${/confirmar/i.test(p.notas||"")?`<div class="dudaf">❓ POR CONFIRMAR</div>`:""}${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
+  <div class="monto">${m===null?"¿?":m===0?"0 cobro":fmt(m)}</div></div>${s.e&&s.te?`<div class="desc">⏱ ${esc(s.e)} a las ${esc(s.te)}</div>`:""}
+  ${impr}
+  <div class="acts">${a(telOk,"tel:"+tel,"📞 Llamar")}${a(telOk,"https://wa.me/57"+tel,"💬 WhatsApp",ext)}${a(maps,maps,"🗺️ Maps",ext)}${a(waze,waze,"🚗 Waze",ext)}</div>
+  <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
+  ${s.e==="Entregado"?`<div class="lbl">${m===0?"Pedido de $0":"¿Cómo pagó?"}</div><div class="row">${botones(p.id,"p",m===0?[SINC].concat(s.p&&s.p!==SINC?[s.p]:[]):PAG.concat(s.p===SINC?[SINC]:[]),s.p)}</div>${dif(s,m)||s.cq?`<div class="alerta">⚠ La oficina cambió el valor${dif(s,m)?": cobraste "+esc(fmt(s.c))+" y ahora vale "+esc(fmt(m))+". Tu cuenta sigue con lo que cobraste":" después de cobrar: dile a la oficina cuánto cobraste"}</div><div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="c" data-v="1">Sí cobré ${esc(fmt(m))}</button></div>`:""}`:""}
+  ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&cob(s,m)!==null&&s.pe<cob(s,m)?" ("+esc(fmt(cob(s,m)-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
+  ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
+  ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ '+(m===0?"Marca «Sin cobro» para cerrarlo":"Entregado sin método de pago: márcalo para que cuadre")+'</div>':""}
+  ${(s.e==="Devuelto"||s.e==="No contesta")&&!s.ob&&!borr()[p.id]?'<div class="alerta">⚠ Falta el motivo: escríbelo o escógelo arriba</div>':""}
+  ${s.e==="Entregado"&&partes(s,m)&&partes(s,m).some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length?'<div class="alerta">📸 Pago digital: sube la FOTO del comprobante (valor, fecha y a quién se pagó)</div>':""}
+  ${s.e||(FT[p.id]||[]).length?`<div class="fotos">${(FT[p.id]||[]).length<FMAX?`<label class="cam gal">🖼️ Foto de la galería<input type="file" accept="image/*" data-foto="${esc(p.id)}"></label><label class="cam">📷 Cámara<input type="file" accept="image/*" capture="environment" data-foto="${esc(p.id)}"></label>`:""}${(FT[p.id]||[]).length?"":'<details><summary>¿La cámara no abre?</summary>Toma la foto o el pantallazo con la cámara del celular y luego escógelo en «Foto de la galería». Si «Cámara» muestra «memoria insuficiente», usa la galería.</details>'}${(FT[p.id]||[]).map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}${(FT[p.id]||[]).length?`<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button><button type="button" data-act="fdel" data-id="${esc(p.id)}">🗑 Borrar última</button>`:""}</div>`:""}
+  ${OFI&&s.e==="Entregado"&&partes(s,m)?`<div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="v" data-v="1" class="${s.v?"on":""}">✔ Verificado en oficina</button></div>`:""}
+  ${ult?`<div class="hist">↺ ${esc(ult.t)} · ${esc(ult.m)}${s.h.length>1?` (${esc(s.h.length)} cambios)`:""}</div>`:""}${fin?`<button type="button" class="menos" data-act="abrir" data-id="${esc(p.id)}" aria-expanded="true">▴ Recoger</button>`:""}</div>`}).join("");
+ $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen+(r.nconf||0)}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
+ <progress class="barra" max="${r.n||1}" value="${r.n-r.pen-(r.nconf||0)}" aria-label="Avance de la ruta"></progress>
+ <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
+ <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
+ <div><b>${pagoDe()?r.ent+" × "+fmt(pagoDe()):"No cobra"}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":pagoDe()?"Efectivo a entregar (ya descontado)":"Efectivo a entregar"}</span></div>
+ <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div>${r.dif?`<div class="mal"><b>${r.dif} · ${fmt(r.difM)}</b><span>Diferencia por cambio de valor</span></div>`:""}</div>
+ <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>
+ <details class="rep" id="repd"${repAb?" open":""}><summary>📊 Reporte del día</summary>${reporteHtml(reporte(OFI?GRUPOS:[g]))}</details>`;
+ enlace(r);
+}
+function enlace(r){const ps=DATA[g].pedidos;const l=[];
+ ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":dif(s,num(p.monto))?fmt(s.c)+" cobrado (ahora vale "+fmt(p.monto)+")":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
+ const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?r.ent+" entregados × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})${r.dif?"\n⚠ Diferencia por cambio de valor: "+r.dif+" ("+fmt(r.difM)+")":""}\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
+ RESUMEN=t;$("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
+let RESUMEN="",repAb=false;
+// En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
+$("wa").addEventListener("click",async ev=>{if(!navigator.share||!RESUMEN)return;ev.preventDefault();
+ try{await navigator.share({text:RESUMEN})}catch(e){if(!e||e.name!=="AbortError")location.href=$("wa").href}});
+$("shr").addEventListener("click",async()=>{const url=window.__share||location.href,t="Ruta "+DATA[g].ruta+" · "+DATA[g].dom+" · "+FECHA;
+ if(navigator.share){try{await navigator.share({title:t,text:t,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(url);alert("Enlace copiado. Pégalo en WhatsApp.")}catch(e){prompt("Copia este enlace:",url)}});
+$("cpy").addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(RESUMEN);ok=true}catch(e){}
+ if(!ok){const t=document.createElement("textarea");t.value=RESUMEN;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();t.setSelectionRange(0,RESUMEN.length);try{ok=document.execCommand("copy")}catch(e){}t.remove()}
+ alert(ok?"✅ Resumen copiado. Abre WhatsApp, entra al grupo y pégalo.":"No se pudo copiar. Toma pantallazo del resumen y envíalo.")});
+// ---- Panel de revisión y recuperación del respaldo ----
+function revision(){const b=$("rev");if(!rev.length){b.hidden=true;return}b.hidden=false;
+ const copia=revOk?"Quedó una copia de las marcas originales en este equipo (comprobada).":"⚠ NO se pudo guardar la copia de las marcas originales: no borres nada y avisa a la oficina.";
+ b.innerHTML=`⚠ Se encontraron ${rev.length} marca(s) guardada(s) con problemas. No cuentan en los totales y no se borraron. ${esc(copia)}<ul>${rev.map(x=>`<li>${esc(x.k?nom(x.k):"Archivo de marcas")}: ${esc(x.m)}</li>`).join("")}</ul><button type="button" data-act="revok">Entendido</button> <button type="button" data-act="vercopia">Ver copia</button> <button type="button" data-act="restaurar">Restaurar copia</button><pre id="copia" hidden></pre>`}
+function verCopia(){const l=respaldos(),p=$("copia");p.hidden=!p.hidden;p.textContent=l.length?JSON.stringify(l[l.length-1],null,1):"No hay copias guardadas en este equipo."}
+function restaurar(){const l=respaldos();if(!l.length){alert("No hay copias guardadas en este equipo.");return}
+ const b=l[l.length-1];
+ if(!confirm("¿Restaurar las marcas guardadas el "+b.fecha+"?\nLas marcas actuales se guardarán antes como otra copia. No se borra ningún historial."))return;
+ if(!respaldar("antes de restaurar",leer(KEY).v||"",[])){alert("No se pudo guardar la copia de las marcas actuales. No se restauró nada.");return}
+ if(!escribir(KEY,b.original)){alert("No se pudo escribir en el almacenamiento. No se restauró nada.");estado(false);return}
+ recargar("Se restauró la copia del "+b.fecha+". Revisa las marcas.")}
+// Solo borra lo de esta ruta y solo si la persona lo confirma.
+function borrarVencida(){if(!VENC||!confirm("¿La oficina ya confirmó el cierre de esta ruta?\nSe borran de este celular las marcas, las fotos y las copias del "+FECHA+". No se pueden recuperar."))return;
+ [KEY,KREV,KFOT,KHUE,KD].concat(GRUPOS.map(x=>KEY+"_orden_"+x)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ vencidaVacia("✔ Se borraron las marcas y las fotos de esta ruta.")}
+function vencidaVacia(t){st={};FT={};ultimoCrudo="";$("list").innerHTML='<p class="vacio">'+esc(t)+'</p>';["sum","gs","tabs"].forEach(i=>$(i).innerHTML="");["aviso","rev","conf","wa","cpy","fts","shr","rs","bor"].forEach(i=>$(i).hidden=true);document.body.classList.add("fin")}
+let rsArm=null,rsT;
+function desarmar(){clearTimeout(rsT);rsArm=null;$("rs").textContent="Reiniciar marcas"}
+function pedirReset(){if(VENC)return;const b=$("rs");
+ if(rsArm!==g){clearTimeout(rsT);rsArm=g;b.textContent="Toca otra vez para borrar las marcas de "+DATA[g].dom+" · "+DATA[g].ruta;rsT=setTimeout(desarmar,4000);return}
+ desarmar();
+ if(externo()){recargar("⚠ Este archivo se modificó en otra pestaña o ventana. Se cargaron esos cambios y NO se reinició nada.");return}
+ const t=hora();
+ DATA[g].pedidos.forEach(p=>{const s=st[p.id];if(!s)return;
+  if(s.e||s.p||s.v)addH(s,t,"Marcas reiniciadas (antes: "+(s.e||"Pendiente")+(s.p?", "+s.p:"")+(s.v?", verificado":"")+(s.ob?", motivo: "+s.ob:"")+")");
+  delete s.ob;limpiarBorr(p.id);delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq;delete s.v});
+ save();draw()}
+document.addEventListener("change",async ev=>{const inp=ev.target.closest("input[data-foto]");if(!inp||!inp.files||!inp.files[0])return;
+ const id=inp.dataset.foto;if(!PEDIDOS[id])return;
+ try{const d=await comprimir(inp.files[0]);const l=FT[id]=FT[id]||[];if(l.length>=FMAX)return;l.push(d);
+  if(!guardarFotos())alert("⚠ La foto quedó en pantalla pero NO se pudo guardar (memoria llena). Envíala ya con 📤 Enviar.");
+  const s=st[id]=st[id]||{h:[]};addH(s,hora(),"Foto tomada ("+l.length+")");save()}
+ catch(e){alert("No se pudo leer la foto. Intenta de nuevo.")}
+ draw()});
+// ---- Arrastrar tarjetas para cambiar el orden ----
+(function(){let card=null,y0=0,list=null;
+ document.addEventListener("pointerdown",ev=>{const gp=ev.target.closest(".grip");if(!gp)return;card=gp.closest(".card");if(!card)return;
+  ev.preventDefault();list=card.parentNode;y0=ev.clientY;card.classList.add("drag");try{gp.setPointerCapture(ev.pointerId)}catch(e){}if(navigator.vibrate)navigator.vibrate(15)});
+ document.addEventListener("pointermove",ev=>{if(!card)return;ev.preventDefault();let dy=ev.clientY-y0;
+  const prev=card.previousElementSibling,next=card.nextElementSibling;
+  if(next&&next.dataset.card&&dy>next.offsetHeight/2){list.insertBefore(next,card);y0+=next.offsetHeight+8;dy=ev.clientY-y0}
+  else if(prev&&prev.dataset.card&&dy<-prev.offsetHeight/2){list.insertBefore(card,prev);y0-=prev.offsetHeight+8;dy=ev.clientY-y0}
+  card.style.transform=`translateY(${dy}px) scale(1.03)`;
+  if(ev.clientY<60)scrollBy(0,-12);else if(ev.clientY>innerHeight-60)scrollBy(0,12)},{passive:false});
+ const fin=()=>{if(!card)return;card.classList.remove("drag");card.style.transform="";
+  const ids=[...list.querySelectorAll("[data-card]")].map(c=>c.dataset.card);card=null;
+  const base=DATA[g].pedidos.map(p=>p.id);
+  if(ids.join()!==ordenados().map(p=>p.id).join()){try{localStorage.setItem(kOrd(),JSON.stringify(ids))}catch(e){alert("No se pudo guardar el orden en este celular.")}}
+  draw()};
+ document.addEventListener("touchmove",ev=>{if(card)ev.preventDefault()},{passive:false});
+ document.addEventListener("touchstart",ev=>{if(ev.target.closest(".grip"))ev.preventDefault()},{passive:false});
+ document.addEventListener("pointerup",fin);document.addEventListener("pointercancel",fin)})();
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts,#bor");if(!b)return;
+ if(b.id==="rs"){pedirReset();return}
+ if(b.id==="bor"){borrarVencida();return}
+ if(b.id==="fts"){compartir(DATA[g].pedidos.map(p=>p.id));return}
+ const act=b.dataset.act;
+ if(act==="ir"){const c=[...document.querySelectorAll("[data-card]")].find(x=>x.dataset.card===b.dataset.id);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(act==="abrir"){const i=b.dataset.id;AB.has(i)?AB.delete(i):AB.add(i);draw();return}
+ if(act==="rep"){const t=reporteTxt(reporte(OFI?GRUPOS:[g]));if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href="https://wa.me/?text="+encodeURIComponent(t);return}
+ if(act==="revok"){$("rev").hidden=true;return}
+ if(act==="vercopia"){verCopia();return}
+ if(act==="restaurar"){restaurar();return}
+  if(act==="ordreset"){if(confirm("¿Volver al orden original de la oficina?")){try{localStorage.removeItem(kOrd())}catch(e){}draw()}return}
+ if(act==="fsend"){compartir([b.dataset.id]);return}
+ if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
+ if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
+ if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
+  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="v"||c==="c"?["1"]:[]).includes(v))return;
+  AB.delete(id);cambiar(id,c,v)}});
+document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
+ if(i.classList.contains("ob")){limpiarBorr(i.dataset.id);cambiar(i.dataset.id,"ob",i.value);return}
+ if(i.value.trim()==="")return;cambiar(i.dataset.id,"pe",i.value)});
+document.addEventListener("toggle",ev=>{if(ev.target.id==="repd")repAb=ev.target.open},true);
+// Otra pestaña con este mismo archivo guardó cambios: se cargan y se avisa (no se sobrescriben).
+window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
+const hoy=new Date(),ini=new Date(FISO+"T00:00:00"),fin=new Date(FISO+"T23:59:59");
+if(VENC){const av=$("aviso");av.hidden=false;av.textContent="⛔ Esta ruta ya venció ("+FECHA+"). Solo sirve para recuperar el cuadre y las fotos: envíalos a la oficina. Para trabajar, pide la ruta de hoy.";["shr","rs"].forEach(i=>$(i).hidden=true);$("bor").hidden=false}
+else if(hoy>fin){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es del "+FECHA+". Puede estar desactualizado: pide el de hoy y borra este."}
+else if(hoy<ini){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es para el "+FECHA+" y todavía no es ese día. No marques entregas antes de tiempo."}
+// Motivo de devuelto / no contesta: se guarda como BORRADOR en cada letra que se escribe, para que no se pierda
+// si el domiciliario cambia de app, refresca o cierra antes de salir del campo. Al volver se confirma solo.
+const KD=KEY+"_borr";
+function borr(){return objeto(KD)}
+function limpiarBorr(id){try{const d=borr();delete d[id];localStorage.setItem(KD,JSON.stringify(d))}catch(e){}}
+function confirmarBorr(){const d=borr();let hubo=false;
+ Object.keys(d).forEach(id=>{const s=st[id];if(PEDIDOS[id]&&s&&(s.e==="Devuelto"||s.e==="No contesta")){const v=String(d[id]||"").trim();limpiarBorr(id);if(v&&v!==(s.ob||"")){cambiar(id,"ob",v);hubo=true}}else{limpiarBorr(id)}});return hubo}
+document.addEventListener("input",ev=>{const i=ev.target.closest("input.ob");if(!i||!PEDIDOS[i.dataset.id])return;
+ try{const d=borr();d[i.dataset.id]=i.value.slice(0,120);localStorage.setItem(KD,JSON.stringify(d))}catch(e){}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)confirmarBorr()});
+window.addEventListener("pagehide",()=>{confirmarBorr()});
+if(VENC&&![KEY,KFOT,KREV].some(k=>leer(k).v)){vencidaVacia("⛔ Esta ruta ya caducó. Pide la ruta nueva a la oficina.");return}
+const avisoCorr=migrar();
+const legado=cargar();
+if(legado&&Object.keys(st).length)save();   // copia las marcas anteriores (ctl2_) a la clave de este archivo; el original no se toca
+setTimeout(confirmarBorr,0);
+if(avisoCorr){const c=$("conf");c.hidden=false;c.textContent=avisoCorr}
+revision();draw();
+};
+</script><script>
+"use strict";
+(function(){
+function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function msg(t){document.getElementById("list").innerHTML='<p class="vacio">'+t+'</p>'}
+const h0=location.hash.slice(1);
+if(!h0){msg("Este enlace no trae ruta. Pide el enlace del día a la oficina.");return}
+if(typeof DecompressionStream==="undefined"){msg("Este navegador es muy viejo. Actualiza el celular o abre el enlace en Chrome.");return}
+const fijo=h0.indexOf("k=")===0;
+let traer=Promise.resolve(h0);
+if(fijo){const q=new URLSearchParams(h0);const k=q.get("k"),u=q.get("u");
+ if(!k||!u){msg("El enlace fijo está incompleto. Pide que te lo reenvíen.");return}
+ msg("Cargando la ruta del día…");
+ traer=fetch("https://script.google.com/macros/s/"+encodeURIComponent(u)+"/exec?k="+encodeURIComponent(k),{cache:"no-store"}).then(r=>r.text()).then(t=>{t=t.trim();
+  if(!t||t.indexOf("ERR")===0)throw new Error(t||"vacio");return t})}
+traer.then(h=>new Response(new Blob([b64(h)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(t=>{
+ const P=JSON.parse(t);
+ if(!P||typeof P.d!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(P.i))throw new Error("formato");
+ // Compartir manda solo la ruta de este día. El enlace fijo lleva la clave permanente y no debe salir del celular de su dueño.
+ window.__share=location.origin+location.pathname+"#"+h;
+ for(const g of Object.values(P.d))for(const p of g.pedidos){const q=encodeURIComponent(p.q||"");
+  p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
+  for(const k of ["notas","descripcion","confirmacion","barrio","localidad"])if(p[k]==null)p[k]=""}
+ document.getElementById("fch").textContent=P.f;document.title="Control de rutas "+P.f;
+ if(fijo){const lv="fijo_ver_"+P.i+"_"+P.a;let prev=null;try{prev=localStorage.getItem(lv);localStorage.setItem(lv,P.v||"")}catch(e){}
+  setTimeout(()=>{const b=document.createElement("div");b.style.cssText="position:sticky;top:0;z-index:9;background:#f65912;color:#111;padding:8px 10px;font-size:13px;font-weight:700;text-align:center";
+   b.textContent=prev&&P.v&&prev!==P.v?"🔔 La oficina CAMBIÓ tu ruta ("+P.v+"). Revisa el orden. ":"Ruta al día"+(P.v?" ("+P.v+")":"")+". ";
+   const r=document.createElement("button");r.type="button";r.textContent="🔄 Buscar cambios";r.style.cssText="margin-left:6px;border:0;border-radius:8px;padding:4px 10px;font-weight:700";r.addEventListener("click",()=>location.reload());b.appendChild(r);
+   document.body.insertBefore(b,document.body.firstChild);document.documentElement.style.setProperty("--barra",b.offsetHeight+"px")},0)}
+ window.__P=P;window.__arranca();
+})).catch(e=>msg(fijo?"No se pudo cargar la ruta (¿sin internet o todavía no hay ruta de hoy?). Recarga en un momento o avisa a la oficina.":"El enlace está incompleto o dañado. Pide que te lo reenvíen completo."));
+})();
+</script></body></html>
