@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mFNL0RRV0aJEZ8Np4K0vneXc1YoDF99BlYH+NZf+IN0=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o7h4Xgtz/tYW75RzyDueEcR8T8m+r9OrbdV4om4MYjc=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-kwyHA+P73agWZtWJxtEQLZGzu14POBm+517w2X7YIR0='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='../icono.png'><link rel='apple-touch-icon' href='../icono.png'>
 <style>
@@ -50,7 +50,7 @@ button{font-family:inherit}.tabs .sig{flex:0 0 auto;background:#fff;color:#111;p
 .row.est{display:grid;grid-template-columns:1fr 1fr}.row.est button{min-height:46px}.row button{min-height:42px;padding:8px 14px}.cam,.fotos button{min-height:42px;display:inline-flex;align-items:center}
 .lbl,.hist,.sum span,.sum2 span,.ruta .det,.firma,.fotos .tip{font-size:12px}.fotos details{flex-basis:100%;font-size:12px;color:var(--mut)}.fotos summary{padding:6px 0;cursor:pointer}
 .top .info{min-width:0;overflow-wrap:anywhere}@media (max-width:339px){.card .top{flex-wrap:wrap}.card .top .info{flex:1 1 120px}.card .top .monto{flex-basis:100%;text-align:right}.card .grip{padding:0}.row button{padding:8px 10px}.rep th,.rep td{padding:6px 4px;font-size:12px}}.lista{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;color:var(--tx);font:inherit;text-align:left;min-height:44px}.lista .num{background:var(--ok);color:#fff}.No .lista .num{background:var(--warn);color:#111}.Devuelto .lista .num{background:var(--bad)}.lista .info{flex:1;min-width:0}.lista b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lista .info span{font-size:13px;color:var(--mut)}.card.corta{padding:6px 12px;opacity:1}.menos{border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:10px 0 2px;width:100%}
-.rep table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:8px}.rep th,.rep td{padding:8px;text-align:right;border-bottom:1px solid var(--borde);font-variant-numeric:tabular-nums}.rep th:first-child,.rep td:first-child{text-align:left}.rep th{font-size:12px;color:var(--mut)}.rep tr.tot td{font-weight:800}.rep p{font-size:13px;margin:6px 0}.rep button{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;background:var(--marca);color:var(--sobre)}
+.Otro{border-color:#2b6cb0}.Otro .lista .num,.est button.on[data-v="Otro día"]{background:#2b6cb0;border-color:#2b6cb0;color:#fff}.est button:last-child:nth-child(odd){grid-column:1/-1}input.pe{min-width:0}input.fd{min-width:140px;color-scheme:light dark}.wa2.ya{opacity:.7}#ftg{display:grid;gap:8px}#ftg[hidden]{display:none}#ftg .wa2{margin:0;width:100%}.rep table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:8px}.rep th,.rep td{padding:8px;text-align:right;border-bottom:1px solid var(--borde);font-variant-numeric:tabular-nums}.rep th:first-child,.rep td:first-child{text-align:left}.rep th{font-size:12px;color:var(--mut)}.rep tr.tot td{font-weight:800}.rep p{font-size:13px;margin:6px 0}.rep button{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;background:var(--marca);color:var(--sobre)}
 footer{grid-template-columns:1fr 1fr}footer>*{grid-column:1/-1}footer #cpy,footer #fts{grid-column:auto;margin:0}
 @media print{.lista,.menos,.sello,.rep button,.barra{display:none!important}.card.corta .info,.card.corta .top{display:flex}header{top:0}}
 </style></head><body>
@@ -58,10 +58,10 @@ footer{grid-template-columns:1fr 1fr}footer>*{grid-column:1/-1}footer #cpy,foote
 <div class="tabs" id="tabs"></div></header>
 <div id="aviso" class="aviso" hidden></div><div id="err" class="aviso mal" hidden></div><div id="conf" class="aviso" hidden></div><div id="rev" class="aviso" hidden></div>
 <div class="sum" id="sum"></div><div id="gs" class="gs"></div><div id="list"></div>
-<datalist id="motivos"><option value="Entregar más tarde / en la noche"><option value="No estaba en casa"><option value="No contestó el teléfono"><option value="Dirección errada o no se encontró"><option value="Cliente canceló"><option value="Cliente no tenía el dinero"><option value="Cambió la fecha de entrega"><option value="Rechazó en la puerta: no era lo que pidió"><option value="Se entrega otro día (confirmado con la clienta)"></datalist>
+<datalist id="motivos"><option value="Entregar más tarde / en la noche"><option value="No estaba en casa"><option value="No contestó el teléfono"><option value="Dirección errada o no se encontró"><option value="Cliente canceló"><option value="Cliente no tenía el dinero"><option value="Cambió la fecha de entrega"><option value="Rechazó en la puerta: no era lo que pidió"></datalist>
 <footer><a class="wa" id="wa" href="#" rel="noopener">📲 Enviar resumen por WhatsApp</a>
 <button type="button" class="wa2" id="cpy">📋 Copiar resumen</button>
-<button type="button" class="wa2" id="fts">📤 Enviar fotos</button>
+<button type="button" class="wa2" id="fts">📤 Enviar fotos</button><div id="ftg" hidden></div>
 <button type="button" class="wa2 shr" id="shr">🔗 Compartir esta ruta</button>
 <button type="button" class="rs" id="bor" hidden>🗑 La oficina ya cerró: borrar marcas y fotos de este celular</button>
 <button type="button" class="rs" id="rs">Reiniciar marcas</button>
@@ -95,15 +95,29 @@ function comprimir(file){return new Promise((ok,mal)=>{const fr=new FileReader()
 function aArchivo(d,n){const b=atob(d.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
  return new File([a],n,{type:"image/jpeg"})}
 const limpio=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,40);
-async function compartir(ids){const files=[],txt=[];
- ids.forEach(id=>{const p=PEDIDOS[id],l=FT[id]||[];if(!p||!l.length)return;const s=st[id]||{};
-  l.forEach((d,i)=>files.push(aArchivo(d,"Parada_"+(p.parada||"-")+"_"+limpio(p.cliente)+(l.length>1?"_"+(i+1):"")+".jpg")));
+// Chrome en Android no comparte más de 10 archivos a la vez: las fotos salen por grupos. Si el celular tampoco deja con esos, el grupo se achica.
+const KENV=KEY+"_enviadas"; let TAM=10, ENV=new Set((()=>{try{const l=JSON.parse(localStorage.getItem(KENV)||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}})());
+const claveF=(id,d)=>id+":"+d.length+":"+d.slice(-16);
+function fotosDe(ids){const o=[];ids.forEach(id=>{const l=FT[id]||[];if(PEDIDOS[id])l.forEach((d,i)=>o.push({id,d,i,n:l.length}))});return o}
+function gruposF(){const l=fotosDe(DATA[g].pedidos.map(p=>p.id)),o=[];for(let i=0;i<l.length;i+=TAM)o.push(l.slice(i,i+TAM));return o}
+const yaEnv=l=>l.length>0&&l.every(f=>ENV.has(claveF(f.id,f.d)));
+function pintarF(){const G=gruposF(),b=$("fts"),c=$("ftg"),v=G.length>1;c.hidden=!v;b.hidden=v||document.body.classList.contains("fin");
+ b.textContent=G.length===1&&yaEnv(G[0])?"✔ Fotos compartidas · repetir":"📤 Enviar fotos";let n=0;
+ c.innerHTML=v?`<div class="lbl">📤 Enviar fotos: toca los ${G.length} botones, uno por uno</div>`+G.map((l,i)=>{const a=n+1;n+=l.length;const ok=yaEnv(l);return `<button type="button" class="wa2${ok?" ya":""}" data-act="fgr" data-i="${i}">${ok?"✔":"📤"} Fotos ${a===n?a:a+" a "+n}${ok?" · repetir":""}</button>`}).join(""):""}
+async function compartir(fs){const files=[],txt=[],vis=new Set();
+ fs.forEach(f=>{const p=PEDIDOS[f.id],s=st[f.id]||{};
+  files.push(aArchivo(f.d,"Parada_"+(p.parada||"-")+"_"+limpio(p.cliente)+(f.n>1?"_"+(f.i+1):"")+".jpg"));
+  if(vis.has(f.id))return;vis.add(f.id);
   txt.push((p.parada||"-")+". "+p.cliente+": "+(s.e||"Pendiente")+(s.p?" ("+pagoTxt(s,num(p.monto))+")":"")+" "+fmt(cob(s,num(p.monto))))});
  if(!files.length){alert("No hay fotos para enviar.");return}
  const data={files,text:"📷 "+DATA[g].dom+" · "+FECHA+"\n"+txt.join("\n")};
  if(!(navigator.canShare&&navigator.canShare({files}))){alert("Este navegador no deja compartir fotos desde el archivo. Ábrelo en Chrome (Android) o Safari (iPhone).");return}
- try{await navigator.share(data)}catch(e){if(e&&e.name!=="AbortError")alert("No se pudo compartir: "+e.message)}}
-const PAG=["Efectivo","QR","Nequi","Daviplata","Mixto"], DIG=["QR","Nequi","Daviplata"], EST=["Entregado","No contesta","Devuelto","No confirmado"];
+ try{await navigator.share(data);fs.forEach(f=>ENV.add(claveF(f.id,f.d)));poner(KENV,JSON.stringify([...ENV]));pintarF()}
+ catch(e){const n=e&&e.name;if(n==="AbortError")return;
+  if(n==="InvalidStateError"){alert("Ya hay un envío abierto. Ciérralo y toca otra vez.");return}
+  if(files.length>1){TAM=Math.max(1,Math.floor(files.length/2));pintarF();alert("El celular no dejó enviar "+files.length+" fotos juntas. Las dejé en grupos de "+TAM+": toca los botones «Fotos» del final de la página.");return}
+  alert("No se pudo compartir: "+(e&&e.message||"error"))}}
+const PAG=["Efectivo","QR","Nequi","Daviplata","Mixto"], DIG=["QR","Nequi","Daviplata"], EST=["Entregado","No contesta","Otro día","Devuelto","No confirmado"], OTRO="Otro día";
 const $=id=>document.getElementById(id);
 const ESC={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>ESC[c]);
@@ -113,12 +127,12 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="M
 const mapsUrl=p=>okUrl(p.mapa);
 const wazeUrl=p=>okUrl(p.waze);
 // Ruta completa: en el navegador del celular Google Maps admite 3 paradas intermedias + destino, así que se parte en tramos de 4.
-// Se saltan las paradas ya Entregadas o Devueltas. Waze no admite varias paradas en un enlace.
+// Se saltan las paradas ya Entregadas, Devueltas o que quedan para otro día. Waze no admite varias paradas en un enlace.
 const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
 const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
 const TRAMO=4, ORIGEN=P_.o||"";
 function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"?9:D==="Josué"||D==="Gerardo"?Math.min(9,Math.max(1,Math.ceil(ps.length/2))):TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12). Josué y Gerardo: su ruta en 2 tramos (Jorge, 23/12)
- const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
+ const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"&&e!==OTRO});const out=[];
  for(let i=0;i<q.length;i+=T){const t=q.slice(i,i+T),dst=t[t.length-1],via=t.slice(0,-1);
   // Antes de la primera entrega la ruta sale desde la casa de Maigo; después, desde donde esté el domiciliario.
   const o=(i===0&&!ps.some(p=>(st[p.id]||{}).e))?ORIGEN:"";
@@ -137,6 +151,12 @@ function ordenados(){const base=DATA[g].pedidos,o=ordenGuardado()||[];
 function mover(id,d){const ps=ordenados(),i=ps.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=ps.length)return;
  [ps[i],ps[j]]=[ps[j],ps[i]];try{localStorage.setItem(kOrd(),JSON.stringify(ps.map(p=>p.id)))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
 function ordenPropio(){return !!ordenGuardado()}
+// «Otro día»: el pedido no se entregó hoy y queda con fecha nueva. La fecha va en el resumen y en el reporte para que la oficina lo ponga en esa ruta.
+const masDias=n=>{const d=new Date(FISO+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+const fok=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>FISO&&v<=masDias(60);
+const dia=v=>["dom","lun","mar","mié","jue","vie","sáb"][new Date(v+"T12:00:00").getDay()]+" "+v.slice(8)+"/"+v.slice(5,7);
+const estTxt=s=>s.e===OTRO?(fok(s.fe)?"Queda para el "+dia(s.fe):"Otro día SIN FECHA"):s.e||"Pendiente";
+const conMotivo=e=>e==="Devuelto"||e==="No contesta"||e===OTRO;
 const fmt=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-CO");
 // Monto válido: número finito y no negativo. Si no, NO se corrige: se marca y no entra en los totales.
 const num=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
@@ -170,7 +190,8 @@ function validar(raw,legado){const out={},r=[];
   const n={h:Array.isArray(s.h)?s.h.filter(x=>x&&typeof x==="object").slice(-HMAX).map(x=>({t:String(x.t||"").slice(0,40),m:String(x.m||"").slice(0,200)})):[]};
   if(s.e!==undefined){if(EST.includes(s.e))n.e=s.e;else r.push({k,m:"Estado no válido «"+String(s.e).slice(0,30)+"» (no se cuenta)"})}
   if(n.e&&typeof s.te==="string")n.te=s.te.slice(0,20);
-  if(typeof s.ob==="string"&&s.ob.trim()&&(n.e==="Devuelto"||n.e==="No contesta"))n.ob=s.ob.trim().slice(0,120);  // el motivo se conserva al abrir
+  if(n.e===OTRO&&fok(s.fe))n.fe=s.fe;
+  if(typeof s.ob==="string"&&s.ob.trim()&&conMotivo(n.e))n.ob=s.ob.trim().slice(0,120);  // el motivo se conserva al abrir
   if(s.p!==undefined){
    if(!PAG.includes(s.p)&&s.p!==SINC)r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
    else if(n.e!=="Entregado"){r.push({k,m:"Tenía pago "+s.p+" sin estar Entregado: el pago no se cuenta"});addH(n,hora(),"Pago "+s.p+" no contado al abrir: el pedido no estaba Entregado")}
@@ -243,7 +264,10 @@ function cambiar(id,c,v){
   addH(s,t,"Entrega: "+(s.e||"Pendiente")+" → "+(nu||"Pendiente"));
   if(nu!=="Entregado"&&s.p){addH(s,t,"Pago "+s.p+" anulado: ya no está Entregado");delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq}
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  delete s.fe;
   if(nu){s.e=nu;s.te=horaC()}else{delete s.e;delete s.te}}
+ else if(c==="fe"){if(s.e!==OTRO||s.fe===v)return;if(!fok(v)){alert("Escoge una fecha después del "+FECHA+".");draw();return}
+  addH(s,t,"Fecha nueva: "+(s.fe?dia(s.fe):"—")+" → "+dia(v));s.fe=v}
  else if(c==="p"){if(s.e!=="Entregado")return;const nu=s.p===v?undefined:v,m=num(PEDIDOS[id].monto);if(nu===SINC&&m!==0)return;
   addH(s,t,"Pago: "+(s.p||"sin método")+" → "+(nu||"sin método"));
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
@@ -272,6 +296,7 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
   if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
   if(s.e==="No confirmado"){r.nconf=(r.nconf||0)+1;r.falt.push(et+": NO CONFIRMADO, falta resolver");return}
   if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");return}
+  if(s.e===OTRO){r.otro=(r.otro||0)+1;if(!fok(s.fe))r.falt.push(et+": otro día SIN fecha");return}
   if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");return}
   r.ent++;
   if(!s.p){r.sinp++;r.sinpM+=m||0;r.falt.push(et+(m===0?": pedido de $0, falta marcar «Sin cobro»":": entregado SIN método de pago"));return}
@@ -296,6 +321,7 @@ function siguiente(ps){return ps.find(p=>!(st[p.id]||{}).e)}
 // Parada cerrada sin nada pendiente: se muestra en una línea. En oficina se cierra solo cuando está verificada.
 const AB=new Set();
 function cerrada(p){const s=st[p.id]||{},m=num(p.monto);if(!s.e||s.e==="No confirmado"||m===null)return false;
+ if(s.e===OTRO)return fok(s.fe);
  if(s.e!=="Entregado")return !!s.ob;
  const pt=partes(s,m);if(!s.p||!pt||dif(s,m)||s.cq)return false;
  if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length)return false;
@@ -304,7 +330,7 @@ function cerrada(p){const s=st[p.id]||{},m=num(p.monto);if(!s.e||s.e==="No confi
 function reporte(gs){const dom=gs.map(x=>({n:DATA[x].dom,r:calc(DATA[x].pedidos)})),pv={},no=[];let falta=0;
  gs.forEach((x,i)=>{falta+=dom[i].r.falt.length;DATA[x].pedidos.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),k=p.prov||"Por confirmar",q=pv[k]=pv[k]||{ent:0,n:0,ef:0,dg:0,sin:0};q.n++;
   if(s.e==="Entregado"){q.ent++;const pt=partes(s,m);if(pt)pt.forEach(([a,v])=>{if(a==="Efectivo")q.ef+=v;else q.dg+=v});else q.sin++}
-  else no.push({c:p.cliente,d:DATA[x].dom,e:s.e||"Sin marcar",o:s.ob||""})})});
+  else no.push({c:p.cliente,d:DATA[x].dom,e:s.e?estTxt(s):"Sin marcar",o:s.ob||""})})});
  return {dom,pv,no,falta}}
 function reporteHtml(R){const S=(l,f)=>l.reduce((a,x)=>a+f(x),0),P=Object.entries(R.pv);
  return `<table><tr><th>Domiciliario</th><th>Entregó</th><th>Digital</th><th>Entrega en efectivo</th></tr>${R.dom.map(d=>`<tr><td>${esc(d.n)}</td><td>${d.r.ent}/${d.r.n}</td><td>${fmt(d.r.dg)}</td><td>${fmt(d.r.entregar)}</td></tr>`).join("")}${R.dom.length>1?`<tr class="tot"><td>Total</td><td>${S(R.dom,d=>d.r.ent)}/${S(R.dom,d=>d.r.n)}</td><td>${fmt(S(R.dom,d=>d.r.dg))}</td><td>${fmt(S(R.dom,d=>d.r.entregar))}</td></tr>`:""}</table>
@@ -326,10 +352,10 @@ function draw(){
   const tel=String(p.telefono||"").replace(/\D/g,""),telOk=/^3\d{9}$/.test(tel);
   const maps=mapsUrl(p),waze=wazeUrl(p),ext=1;
   const a=(ok,href,txt,ext)=>{const [ic,...t]=txt.split(" "),h=`<i>${esc(ic)}</i>${esc(t.join(" "))}`;return ok?`<a href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':""}>${h}</a>`:`<a class="off" aria-disabled="true">${h}</a>`};
-  if(VENC)return `<div class="card ${esc((s.e||"").split(" ")[0])}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="info"><b>${esc(p.cliente)}</b><div class="desc">${esc(s.e||"Pendiente")}${s.te?" a las "+esc(s.te):""}${s.p?" · "+esc(pagoTxt(s,m)):""}</div>${s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}</div><div class="monto">${m===null?"¿?":fmt(cob(s,m))}</div></div>${(FT[p.id]||[]).length?`<div class="fotos">${FT[p.id].map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button></div>`:""}</div>`;
+  if(VENC)return `<div class="card ${esc((s.e||"").split(" ")[0])}"><div class="top"><div class="num">${esc(p._pos)}</div><div class="info"><b>${esc(p.cliente)}</b><div class="desc">${esc(estTxt(s))}${s.te?" a las "+esc(s.te):""}${s.p?" · "+esc(pagoTxt(s,m)):""}</div>${s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}</div><div class="monto">${m===null?"¿?":fmt(cob(s,m))}</div></div>${(FT[p.id]||[]).length?`<div class="fotos">${FT[p.id].map((d,i)=>`<img src="${esc(d)}" alt="Foto ${i+1}">`).join("")}<button type="button" data-act="fsend" data-id="${esc(p.id)}">📤 Enviar</button></div>`:""}</div>`;
   const ult=s.h&&s.h.length?s.h[s.h.length-1]:null;
-  const fin=cerrada(p),impr=`<div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(s.e||"Pendiente")}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>`;
-  if(fin&&!AB.has(p.id))return `<div class="card corta ${esc(s.e.split(" ")[0])}" data-card="${esc(p.id)}"><button type="button" class="lista" data-act="abrir" data-id="${esc(p.id)}" aria-expanded="false"><span class="num">${esc(p._pos)}</span><span class="info"><b>${esc(p.cliente)}</b><span>${s.e==="Entregado"?"✓ "+esc(pagoTxt(s,m)):esc(s.e)+": "+esc(s.ob)}${s.te?" · "+esc(s.te):""}</span></span><span class="monto">${m===0?"0 cobro":fmt(cob(s,m))}</span></button><div class="pr"><b>${esc(p._pos)}. ${esc(p.cliente)}</b> · ${fmt(cob(s,m))}<br>${esc(p.direccion)}</div>${impr}</div>`;
+  const fin=cerrada(p),impr=`<div class="pr">Tel. ${esc(p.telefono)} · Estado: <b>${esc(estTxt(s))}</b> · Pago: <b>${esc(pagoTxt(s,m)||(s.e==="Entregado"?"SIN MÉTODO":"—"))}</b>${s.v?" · Verificado en oficina":""}</div>`;
+  if(fin&&!AB.has(p.id))return `<div class="card corta ${esc(s.e.split(" ")[0])}" data-card="${esc(p.id)}"><button type="button" class="lista" data-act="abrir" data-id="${esc(p.id)}" aria-expanded="false"><span class="num">${esc(p._pos)}</span><span class="info"><b>${esc(p.cliente)}</b><span>${s.e==="Entregado"?"✓ "+esc(pagoTxt(s,m)):esc(s.e===OTRO?estTxt(s):s.e)+(s.ob?": "+esc(s.ob):"")}${s.te?" · "+esc(s.te):""}</span></span><span class="monto">${m===0?"0 cobro":fmt(cob(s,m))}</span></button><div class="pr"><b>${esc(p._pos)}. ${esc(p.cliente)}</b> · ${fmt(cob(s,m))}<br>${esc(p.direccion)}</div>${impr}</div>`;
   return `<div class="card ${esc((s.e||"").split(" ")[0])}${sg&&sg.id===p.id?" sigue":""}" data-card="${esc(p.id)}">${sg&&sg.id===p.id?'<div class="sello">SIGUIENTE PARADA</div>':""}<div class="top"><div class="num">${esc(p._pos)}</div><div class="grip" aria-label="Mantén presionado y arrastra para cambiar el orden">⠿</div>
   <div class="info"><b>${esc(p.cliente)}</b>${p.prov&&p.prov!=="Por confirmar"?`<div class="desc">📦 Proveedora: ${esc(p.prov)}</div>`:`<div class="nota">📦 Proveedora por confirmar con la oficina</div>`}<div class="dir">${esc(p.direccion)}</div>${p.barrio||p.localidad?`<div class="desc">📍 ${esc([p.barrio,p.localidad].filter(Boolean).join(" · "))}</div>`:""}${/confirmar/i.test(p.notas||"")?`<div class="dudaf">❓ POR CONFIRMAR</div>`:""}${p.notas?`<div class="nota">⚠ ${esc(p.notas)}</div>`:""}${p.descripcion?`<div class="desc">🕒 ${esc(p.descripcion)}</div>`:""}${p.confirmacion?`<div class="${p.confirmacion==="Confirmado"?"conf":"noconf"}">${p.confirmacion==="Confirmado"?"✔":"✖"} ${esc(p.confirmacion)}</div>`:""}${telOk?"":`<div class="nota">⚠ Teléfono no válido (debe ser celular de 10 dígitos que empiece por 3): confirmar con la oficina</div>`}${m===null?`<div class="nota">⚠ Monto inválido: confirmar con la oficina</div>`:""}</div>
   <div class="monto">${m===null?"¿?":m===0?"0 cobro":fmt(m)}</div></div>${s.e&&s.te?`<div class="desc">⏱ ${esc(s.e)} a las ${esc(s.te)}</div>`:""}
@@ -338,7 +364,8 @@ function draw(){
   <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
   ${s.e==="Entregado"?`<div class="lbl">${m===0?"Pedido de $0":"¿Cómo pagó?"}</div><div class="row">${botones(p.id,"p",m===0?[SINC].concat(s.p&&s.p!==SINC?[s.p]:[]):PAG.concat(s.p===SINC?[SINC]:[]),s.p)}</div>${dif(s,m)||s.cq?`<div class="alerta">⚠ La oficina cambió el valor${dif(s,m)?": cobraste "+esc(fmt(s.c))+" y ahora vale "+esc(fmt(m))+". Tu cuenta sigue con lo que cobraste":" después de cobrar: dile a la oficina cuánto cobraste"}</div><div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="c" data-v="1">Sí cobré ${esc(fmt(m))}</button></div>`:""}`:""}
   ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&cob(s,m)!==null&&s.pe<cob(s,m)?" ("+esc(fmt(cob(s,m)-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
-  ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
+  ${s.e===OTRO?`<div class="lbl">¿Para qué día queda?</div><div class="row">${[1,2,3].map(masDias).map(v=>`<button type="button" data-act="set" data-id="${esc(p.id)}" data-c="fe" data-v="${v}" class="${s.fe===v?"on":""}">${esc(dia(v))}</button>`).join("")}<input class="pe fd" type="date" aria-label="Otra fecha" data-id="${esc(p.id)}" min="${masDias(1)}" max="${masDias(60)}" value="${esc(s.fe||"")}"></div>${fok(s.fe)?"":'<div class="alerta">⚠ Escoge la fecha para que la oficina lo ponga en esa ruta</div>'}`:""}
+  ${conMotivo(s.e)?`<div class="lbl">${s.e===OTRO?"Motivo (si quieres)":"¿Por qué? (motivo, ej: entregar en la noche)"}</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
   ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ '+(m===0?"Marca «Sin cobro» para cerrarlo":"Entregado sin método de pago: márcalo para que cuadre")+'</div>':""}
   ${(s.e==="Devuelto"||s.e==="No contesta")&&!s.ob&&!borr()[p.id]?'<div class="alerta">⚠ Falta el motivo: escríbelo o escógelo arriba</div>':""}
   ${s.e==="Entregado"&&partes(s,m)&&partes(s,m).some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length?'<div class="alerta">📸 Pago digital: sube la FOTO del comprobante (valor, fecha y a quién se pagó)</div>':""}
@@ -348,15 +375,15 @@ function draw(){
  $("sum").innerHTML=`<div class="big bien"><b>✅ ${r.ent}/${r.n}</b><span>Entregados</span></div><div class="big"><b>⏳ ${r.pen+(r.nconf||0)}</b><span>Faltan</span></div><div class="big ${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe":"💰 Entregar a la oficina"}</span></div>
  <progress class="barra" max="${r.n||1}" value="${r.n-r.pen-(r.nconf||0)}" aria-label="Avance de la ruta"></progress>
  <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
- <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
+ <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev} · ${r.otro||0}</b><span>No contesta · Devueltos · Otro día</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
  <div><b>${pagoDe()?r.ent+" × "+fmt(pagoDe()):"No cobra"}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":pagoDe()?"Efectivo a entregar (ya descontado)":"Efectivo a entregar"}</span></div>
  <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div>${r.dif?`<div class="mal"><b>${r.dif} · ${fmt(r.difM)}</b><span>Diferencia por cambio de valor</span></div>`:""}</div>
  <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>
  <details class="rep" id="repd"${repAb?" open":""}><summary>📊 Reporte del día</summary>${reporteHtml(reporte(OFI?GRUPOS:[g]))}</details>`;
- enlace(r);
+ enlace(r);pintarF();
 }
 function enlace(r){const ps=DATA[g].pedidos;const l=[];
- ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":dif(s,num(p.monto))?fmt(s.c)+" cobrado (ahora vale "+fmt(p.monto)+")":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
+ ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${estTxt(s)}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":dif(s,num(p.monto))?fmt(s.c)+" cobrado (ahora vale "+fmt(p.monto)+")":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
  const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?r.ent+" entregados × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})${r.dif?"\n⚠ Diferencia por cambio de valor: "+r.dif+" ("+fmt(r.difM)+")":""}\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
  RESUMEN=t;$("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
 let RESUMEN="",repAb=false;
@@ -382,9 +409,9 @@ function restaurar(){const l=respaldos();if(!l.length){alert("No hay copias guar
  recargar("Se restauró la copia del "+b.fecha+". Revisa las marcas.")}
 // Solo borra lo de esta ruta y solo si la persona lo confirma.
 function borrarVencida(){if(!VENC||!confirm("¿La oficina ya confirmó el cierre de esta ruta?\nSe borran de este celular las marcas, las fotos y las copias del "+FECHA+". No se pueden recuperar."))return;
- [KEY,KREV,KFOT,KHUE,KD].concat(GRUPOS.map(x=>KEY+"_orden_"+x)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ [KEY,KREV,KFOT,KENV,KHUE,KD].concat(GRUPOS.map(x=>KEY+"_orden_"+x)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  vencidaVacia("✔ Se borraron las marcas y las fotos de esta ruta.")}
-function vencidaVacia(t){st={};FT={};ultimoCrudo="";$("list").innerHTML='<p class="vacio">'+esc(t)+'</p>';["sum","gs","tabs"].forEach(i=>$(i).innerHTML="");["aviso","rev","conf","wa","cpy","fts","shr","rs","bor"].forEach(i=>$(i).hidden=true);document.body.classList.add("fin")}
+function vencidaVacia(t){st={};FT={};ultimoCrudo="";$("list").innerHTML='<p class="vacio">'+esc(t)+'</p>';["sum","gs","tabs"].forEach(i=>$(i).innerHTML="");["aviso","rev","conf","wa","cpy","fts","ftg","shr","rs","bor"].forEach(i=>$(i).hidden=true);document.body.classList.add("fin")}
 let rsArm=null,rsT;
 function desarmar(){clearTimeout(rsT);rsArm=null;$("rs").textContent="Reiniciar marcas"}
 function pedirReset(){if(VENC)return;const b=$("rs");
@@ -394,7 +421,7 @@ function pedirReset(){if(VENC)return;const b=$("rs");
  const t=hora();
  DATA[g].pedidos.forEach(p=>{const s=st[p.id];if(!s)return;
   if(s.e||s.p||s.v)addH(s,t,"Marcas reiniciadas (antes: "+(s.e||"Pendiente")+(s.p?", "+s.p:"")+(s.v?", verificado":"")+(s.ob?", motivo: "+s.ob:"")+")");
-  delete s.ob;limpiarBorr(p.id);delete s.e;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq;delete s.v});
+  delete s.ob;limpiarBorr(p.id);delete s.e;delete s.fe;delete s.te;delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq;delete s.v});
  save();draw()}
 document.addEventListener("change",async ev=>{const inp=ev.target.closest("input[data-foto]");if(!inp||!inp.files||!inp.files[0])return;
  const id=inp.dataset.foto;if(!PEDIDOS[id])return;
@@ -424,7 +451,7 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest("input
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs,#fts,#bor");if(!b)return;
  if(b.id==="rs"){pedirReset();return}
  if(b.id==="bor"){borrarVencida();return}
- if(b.id==="fts"){compartir(DATA[g].pedidos.map(p=>p.id));return}
+ if(b.id==="fts"){compartir(gruposF()[0]||[]);return}
  const act=b.dataset.act;
  if(act==="ir"){const c=[...document.querySelectorAll("[data-card]")].find(x=>x.dataset.card===b.dataset.id);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(act==="abrir"){const i=b.dataset.id;AB.has(i)?AB.delete(i):AB.add(i);draw();return}
@@ -433,15 +460,16 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(act==="vercopia"){verCopia();return}
  if(act==="restaurar"){restaurar();return}
   if(act==="ordreset"){if(confirm("¿Volver al orden original de la oficina?")){try{localStorage.removeItem(kOrd())}catch(e){}draw()}return}
- if(act==="fsend"){compartir([b.dataset.id]);return}
+ if(act==="fsend"){compartir(fotosDe([b.dataset.id]));return}
+ if(act==="fgr"){compartir(gruposF()[Number(b.dataset.i)]||[]);return}
  if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
  if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
  if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
-  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="v"||c==="c"?["1"]:[]).includes(v))return;
+  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="fe"?(fok(v)?[v]:[]):c==="v"||c==="c"?["1"]:[]).includes(v))return;
   AB.delete(id);cambiar(id,c,v)}});
 document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
  if(i.classList.contains("ob")){limpiarBorr(i.dataset.id);cambiar(i.dataset.id,"ob",i.value);return}
- if(i.value.trim()==="")return;cambiar(i.dataset.id,"pe",i.value)});
+ if(i.value.trim()==="")return;cambiar(i.dataset.id,i.classList.contains("fd")?"fe":"pe",i.value)});
 document.addEventListener("toggle",ev=>{if(ev.target.id==="repd")repAb=ev.target.open},true);
 // Otra pestaña con este mismo archivo guardó cambios: se cargan y se avisa (no se sobrescriben).
 window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
@@ -455,7 +483,7 @@ const KD=KEY+"_borr";
 function borr(){return objeto(KD)}
 function limpiarBorr(id){try{const d=borr();delete d[id];localStorage.setItem(KD,JSON.stringify(d))}catch(e){}}
 function confirmarBorr(){const d=borr();let hubo=false;
- Object.keys(d).forEach(id=>{const s=st[id];if(PEDIDOS[id]&&s&&(s.e==="Devuelto"||s.e==="No contesta")){const v=String(d[id]||"").trim();limpiarBorr(id);if(v&&v!==(s.ob||"")){cambiar(id,"ob",v);hubo=true}}else{limpiarBorr(id)}});return hubo}
+ Object.keys(d).forEach(id=>{const s=st[id];if(PEDIDOS[id]&&s&&conMotivo(s.e)){const v=String(d[id]||"").trim();limpiarBorr(id);if(v&&v!==(s.ob||"")){cambiar(id,"ob",v);hubo=true}}else{limpiarBorr(id)}});return hubo}
 document.addEventListener("input",ev=>{const i=ev.target.closest("input.ob");if(!i||!PEDIDOS[i.dataset.id])return;
  try{const d=borr();d[i.dataset.id]=i.value.slice(0,120);localStorage.setItem(KD,JSON.stringify(d))}catch(e){}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)confirmarBorr()});
