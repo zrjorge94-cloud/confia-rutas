@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mFNL0RRV0aJEZ8Np4K0vneXc1YoDF99BlYH+NZf+IN0=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Raz/EvUoCh7qTYRD9RuYYsCNfELx6RFLYKQB68xp1A=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='icono.png'><link rel='apple-touch-icon' href='icono.png'>
 <style>
@@ -117,7 +117,7 @@ const wazeUrl=p=>okUrl(p.waze);
 const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
 const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
 const TRAMO=4, ORIGEN=P_.o||"";
-function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"?9:D==="Josué"||D==="Gerardo"?Math.min(9,Math.max(1,Math.ceil(ps.length/2))):TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12). Josué y Gerardo: su ruta en 2 tramos (Jorge, 23/12)
+function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"||(D==="Josué"&&ps.length<=6)?9:D==="Josué"||D==="Gerardo"?Math.min(9,Math.max(1,Math.ceil(ps.length/2))):TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12). Josué y Gerardo: su ruta en 2 tramos (Jorge, 23/12). Josué con 6 pedidos o menos: uno solo (Jorge, 24/12)
  const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
  for(let i=0;i<q.length;i+=T){const t=q.slice(i,i+T),dst=t[t.length-1],via=t.slice(0,-1);
   // Antes de la primera entrega la ruta sale desde la casa de Maigo; después, desde donde esté el domiciliario.
