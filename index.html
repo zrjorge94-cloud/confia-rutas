@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Raz/EvUoCh7qTYRD9RuYYsCNfELx6RFLYKQB68xp1A=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dVM6Vg5vTYbEnYJ6gJXqp+2TxbpgJGzz8txckKXzjOw=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='icono.png'><link rel='apple-touch-icon' href='icono.png'>
 <style>
@@ -130,12 +130,15 @@ function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"||(D==="Josué"&&ps.l
 // ---- Orden propio del domiciliario (solo en este celular) ----
 function kOrd(){return KEY+"_orden_"+g}
 // Si el orden guardado no es una lista válida, se usa el de la oficina (las marcas van aparte y no se tocan).
-function ordenGuardado(){try{const o=JSON.parse(localStorage.getItem(kOrd())||"null");if(!Array.isArray(o))return null;const l=o.filter(i=>typeof i==="string");return l.length?l:null}catch(e){return null}}
+function ordenGuardado(){try{const o=JSON.parse(localStorage.getItem(kOrd())||"null");if(!Array.isArray(o))return null;const l=o.filter(i=>typeof i==="string");return l.length&&baseIgual()?l:null}catch(e){return null}}
+// El orden propio vale solo mientras la oficina no cambie el suyo: se guarda junto a él el orden que tenía la oficina. Que entre o salga un pedido no lo borra.
+function baseIgual(){const b=JSON.parse(localStorage.getItem(kOrd()+"_base")||"null");if(!Array.isArray(b))return false;const h=DATA[g].pedidos.map(p=>p.id);return b.filter(i=>h.includes(i)).join()===h.filter(i=>b.includes(i)).join()}
+function guardarOrden(ids){localStorage.setItem(kOrd()+"_base",JSON.stringify(DATA[g].pedidos.map(p=>p.id)));localStorage.setItem(kOrd(),JSON.stringify(ids))}
 function ordenados(){const base=DATA[g].pedidos,o=ordenGuardado()||[];
  const pos=new Map(o.map((id,i)=>[id,i]));const ps=base.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e3+base.indexOf(a))-(pos.has(b.id)?pos.get(b.id):1e3+base.indexOf(b)));
  ps.forEach((p,i)=>p._pos=i+1);return ps}
 function mover(id,d){const ps=ordenados(),i=ps.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=ps.length)return;
- [ps[i],ps[j]]=[ps[j],ps[i]];try{localStorage.setItem(kOrd(),JSON.stringify(ps.map(p=>p.id)))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
+ [ps[i],ps[j]]=[ps[j],ps[i]];try{guardarOrden(ps.map(p=>p.id))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
 function ordenPropio(){return !!ordenGuardado()}
 const fmt=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-CO");
 // Monto válido: número finito y no negativo. Si no, NO se corrige: se marca y no entra en los totales.
@@ -216,7 +219,7 @@ function migrar(){const hue=objeto(KHUE),crudo=leer(KEY).v||"",todo=objeto(KEY),
   if(conMarca.some(([,n])=>d[n])){ok=escribir(KEY,JSON.stringify(Object.assign(todo,{_v:(Number(todo._v)||0)+1,d})))}
   if(ok){const fotos=conMarca.filter(([v])=>FT[v]);fotos.forEach(([v,n])=>{FT[n]=FT[v];delete FT[v]});if(fotos.length)guardarFotos();
    const pasa=new Map(pares);
-   GRUPOS.forEach(x=>{const k=KEY+"_orden_"+x;try{const o=JSON.parse(localStorage.getItem(k)||"null");if(Array.isArray(o))localStorage.setItem(k,JSON.stringify(o.map(i=>pasa.get(i)||i)))}catch(e){}});
+   GRUPOS.flatMap(x=>[KEY+"_orden_"+x,KEY+"_orden_"+x+"_base"]).forEach(k=>{try{const o=JSON.parse(localStorage.getItem(k)||"null");if(Array.isArray(o))localStorage.setItem(k,JSON.stringify(o.map(i=>pasa.get(i)||i)))}catch(e){}});
    const kb=KEY+"_borr",b=objeto(kb);if(pares.some(([v])=>b[v])){pares.forEach(([v,n])=>{if(b[v]){b[n]=b[v];delete b[v]}});escribir(kb,JSON.stringify(b))}}}
  if(!ok)return"";
  const nue={};Object.keys(PEDIDOS).forEach(k=>nue[k]=huella(PEDIDOS[k]));
@@ -382,7 +385,7 @@ function restaurar(){const l=respaldos();if(!l.length){alert("No hay copias guar
  recargar("Se restauró la copia del "+b.fecha+". Revisa las marcas.")}
 // Solo borra lo de esta ruta y solo si la persona lo confirma.
 function borrarVencida(){if(!VENC||!confirm("¿La oficina ya confirmó el cierre de esta ruta?\nSe borran de este celular las marcas, las fotos y las copias del "+FECHA+". No se pueden recuperar."))return;
- [KEY,KREV,KFOT,KHUE,KD].concat(GRUPOS.map(x=>KEY+"_orden_"+x)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ [KEY,KREV,KFOT,KHUE,KD].concat(GRUPOS.flatMap(x=>[KEY+"_orden_"+x,KEY+"_orden_"+x+"_base"])).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  vencidaVacia("✔ Se borraron las marcas y las fotos de esta ruta.")}
 function vencidaVacia(t){st={};FT={};ultimoCrudo="";$("list").innerHTML='<p class="vacio">'+esc(t)+'</p>';["sum","gs","tabs"].forEach(i=>$(i).innerHTML="");["aviso","rev","conf","wa","cpy","fts","shr","rs","bor"].forEach(i=>$(i).hidden=true);document.body.classList.add("fin")}
 let rsArm=null,rsT;
@@ -416,7 +419,7 @@ document.addEventListener("change",async ev=>{const inp=ev.target.closest("input
  const fin=()=>{if(!card)return;card.classList.remove("drag");card.style.transform="";
   const ids=[...list.querySelectorAll("[data-card]")].map(c=>c.dataset.card);card=null;
   const base=DATA[g].pedidos.map(p=>p.id);
-  if(ids.join()!==ordenados().map(p=>p.id).join()){try{localStorage.setItem(kOrd(),JSON.stringify(ids))}catch(e){alert("No se pudo guardar el orden en este celular.")}}
+  if(ids.join()!==ordenados().map(p=>p.id).join()){try{guardarOrden(ids)}catch(e){alert("No se pudo guardar el orden en este celular.")}}
   draw()};
  document.addEventListener("touchmove",ev=>{if(card)ev.preventDefault()},{passive:false});
  document.addEventListener("touchstart",ev=>{if(ev.target.closest(".grip"))ev.preventDefault()},{passive:false});
