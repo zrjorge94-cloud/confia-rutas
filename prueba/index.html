@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lpbHEsFPObAr+h/OjfBhcxj5h7rc4S/zfRumRMPzWps=' 'sha256-8ePCywpJnZJ45zQ2jKznxIHcEweCuDBCPw27UhewZU4='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hncSyeLcMCLbsNBbM/0zJoj6gON9O4aj7gD9GJQA41k=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='../icono.png'><link rel='apple-touch-icon' href='../icono.png'>
 <style>
@@ -448,7 +448,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
  if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
  if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
-  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="v"||c==="c"?["1"]:[]).includes(v))return;
+  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="ll"?[LLEGO,NOFUE]:c==="v"||c==="c"?["1"]:[]).includes(v))return;
   AB.delete(id);cambiar(id,c,v)}});
 document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
  if(i.classList.contains("ob")){limpiarBorr(i.dataset.id);cambiar(i.dataset.id,"ob",i.value);return}
@@ -522,9 +522,6 @@ traer.then(h=>abrir(b64(h)).then(t=>{
   p.mapa=p.q?"https://www.google.com/maps/search/?api=1&query="+q:"";p.waze=p.q?"https://waze.com/ul?navigate=yes&q="+q:"";
   for(const k of ["notas","descripcion","confirmacion","barrio","localidad"])if(p[k]==null)p[k]=""}
  document.getElementById("fch").textContent=P.f;document.title="Control de rutas "+P.f;
- const hy=new Date(),hoy=hy.getFullYear()+"-"+("0"+(hy.getMonth()+1)).slice(-2)+"-"+("0"+hy.getDate()).slice(-2);
- if(P.i<hoy)setTimeout(()=>{const b=document.createElement("div");b.style.cssText="background:#c62828;color:#fff;padding:10px;font-size:15px;font-weight:700;text-align:center";
-  b.textContent="⚠ Esta es la ruta de OTRO DÍA ("+P.f+"). Para hoy, pide la nueva a la oficina.";document.body.insertBefore(b,document.body.firstChild)},0);
  if(fijo){const lv="fijo_ver_"+P.i+"_"+P.a;let prev=null;try{prev=localStorage.getItem(lv);localStorage.setItem(lv,P.v||"")}catch(e){}
   setTimeout(()=>{const b=document.createElement("div");b.style.cssText="position:sticky;top:0;z-index:9;background:#f65912;color:#111;padding:8px 10px;font-size:13px;font-weight:700;text-align:center";
    b.textContent=prev&&P.v&&prev!==P.v?"🔔 La oficina CAMBIÓ tu ruta ("+P.v+"). Revisa el orden. ":"Ruta al día"+(P.v?" ("+P.v+")":"")+". ";
