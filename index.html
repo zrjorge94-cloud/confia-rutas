@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dVM6Vg5vTYbEnYJ6gJXqp+2TxbpgJGzz8txckKXzjOw=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hncSyeLcMCLbsNBbM/0zJoj6gON9O4aj7gD9GJQA41k=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='icono.png'><link rel='apple-touch-icon' href='icono.png'>
 <style>
@@ -115,7 +115,7 @@ const wazeUrl=p=>okUrl(p.waze);
 // Ruta completa: en el navegador del celular Google Maps admite 3 paradas intermedias + destino, así que se parte en tramos de 4.
 // Se saltan las paradas ya Entregadas o Devueltas. Waze no admite varias paradas en un enlace.
 const PAGO_DOM=10000; // lo que se le paga al domiciliario por cada pedido entregado (lo descuenta del efectivo)
-const pagoDe=()=>typeof DATA[g].pago==="number"?DATA[g].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
+const pagoDe=(x=g)=>DATA[x]&&typeof DATA[x].pago==="number"?DATA[x].pago:PAGO_DOM; // 0 = no cobra domicilio (viene de la oficina)
 const TRAMO=4, ORIGEN=P_.o||"";
 function tramos(ps){const D=(DATA[g]||{}).dom,T=D==="Ariel"||(D==="Josué"&&ps.length<=6)?9:D==="Josué"||D==="Gerardo"?Math.min(9,Math.max(1,Math.ceil(ps.length/2))):TRAMO; // Ariel: todo en un solo tramo, hasta 9 (Jorge, 22/12). Josué y Gerardo: su ruta en 2 tramos (Jorge, 23/12). Josué con 6 pedidos o menos: uno solo (Jorge, 24/12)
  const q=ps.filter(p=>{const e=(st[p.id]||{}).e;return p.q&&e!=="Entregado"&&e!=="Devuelto"});const out=[];
@@ -145,6 +145,9 @@ const fmt=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-CO");
 const num=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
 // Pago dividido (Mixto): parte en efectivo (pe) y el resto digital (pd). Devuelve [[método,valor],...] o null si está incompleto.
 // Lo cobrado (s.c) se fija al marcar el pago: si la oficina cambia el valor después, el recaudo no se mueve y sale la diferencia.
+// Viaje sin entrega: se paga igual si el domiciliario llegó a la dirección (Jorge, 28/12). A quien no cobra no se le pregunta.
+const LLEGO="Sí llegué", NOFUE="No fui", grupoDe=id=>GRUPOS.find(x=>DATA[x].pedidos.some(p=>p.id===id));
+const viajesTxt=r=>r.ent+(r.ent===1?" entrega":" entregas")+(r.via?" + "+r.via+(r.via===1?" viaje":" viajes"):"");
 const SINC="Sin cobro"; // cierre de los pedidos de $0
 const cob=(s,m)=>s.p&&num(s.c)!==null?s.c:m;
 const dif=(s,m)=>s.p&&m!==null&&num(s.c)!==null?m-s.c:0;
@@ -174,6 +177,7 @@ function validar(raw,legado){const out={},r=[];
   if(s.e!==undefined){if(EST.includes(s.e))n.e=s.e;else r.push({k,m:"Estado no válido «"+String(s.e).slice(0,30)+"» (no se cuenta)"})}
   if(n.e&&typeof s.te==="string")n.te=s.te.slice(0,20);
   if(typeof s.ob==="string"&&s.ob.trim()&&(n.e==="Devuelto"||n.e==="No contesta"))n.ob=s.ob.trim().slice(0,120);  // el motivo se conserva al abrir
+  if((s.ll===LLEGO||s.ll===NOFUE)&&(n.e==="Devuelto"||n.e==="No contesta"))n.ll=s.ll;
   if(s.p!==undefined){
    if(!PAG.includes(s.p)&&s.p!==SINC)r.push({k,m:"Método de pago no válido «"+String(s.p).slice(0,30)+"» (no se cuenta)"});
    else if(n.e!=="Entregado"){r.push({k,m:"Tenía pago "+s.p+" sin estar Entregado: el pago no se cuenta"});addH(n,hora(),"Pago "+s.p+" no contado al abrir: el pedido no estaba Entregado")}
@@ -246,6 +250,7 @@ function cambiar(id,c,v){
   addH(s,t,"Entrega: "+(s.e||"Pendiente")+" → "+(nu||"Pendiente"));
   if(nu!=="Entregado"&&s.p){addH(s,t,"Pago "+s.p+" anulado: ya no está Entregado");delete s.p;delete s.pe;delete s.pd;delete s.c;delete s.cq}
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
+  if(nu!=="Devuelto"&&nu!=="No contesta")delete s.ll;
   if(nu){s.e=nu;s.te=horaC()}else{delete s.e;delete s.te}}
  else if(c==="p"){if(s.e!=="Entregado")return;const nu=s.p===v?undefined:v,m=num(PEDIDOS[id].monto);if(nu===SINC&&m!==0)return;
   addH(s,t,"Pago: "+(s.p||"sin método")+" → "+(nu||"sin método"));
@@ -263,19 +268,22 @@ function cambiar(id,c,v){
   if(s.v){addH(s,t,"Verificación de oficina retirada");delete s.v}
   if((s.p===SINC)!==(m===0)){delete s.p;delete s.c;delete s.pe;delete s.pd}  // pasó de $0 a cobro (o al revés): hay que marcar cómo pagó
   else{s.c=m;if(s.pe>=m)delete s.pe}}
+ else if(c==="ll"){if(s.e!=="Devuelto"&&s.e!=="No contesta")return;const nu=s.ll===v?undefined:v;
+  addH(s,t,"¿Llegó a la dirección?: "+(s.ll||"—")+" → "+(nu||"—"));if(nu)s.ll=nu;else delete s.ll}
  else if(c==="ob"){const nu=String(v||"").trim().slice(0,120);if(nu===(s.ob||""))return;
   addH(s,t,"Motivo: "+(s.ob||"—")+" → "+(nu||"—"));if(nu)s.ob=nu;else delete s.ob}
  else if(c==="v"){if(!OFI||s.e!=="Entregado"||!partes(s,num(PEDIDOS[id].monto)))return;
   if(s.v){delete s.v;addH(s,t,"Verificación de oficina retirada")}else{s.v=true;addH(s,t,"Verificado en oficina ("+pagoTxt(s,num(PEDIDOS[id].monto))+")")}}
  $("conf").hidden=true;save();draw()}
 // ---- Cálculo del recaudo ----
-function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv:0,m:{Efectivo:0,QR:0,Nequi:0,Daviplata:0},reg:0,conc:0,dif:0,difM:0,falt:[]};
+function viaje(r,s,et,pago){if(!pago)return;if(s.ll===LLEGO)r.via++;else if(s.ll!==NOFUE)r.falt.push(et+": falta decir si llegó a la dirección")}
+function calc(ps,pago=pagoDe()){const r={n:ps.length,ent:0,via:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv:0,m:{Efectivo:0,QR:0,Nequi:0,Daviplata:0},reg:0,conc:0,dif:0,difM:0,falt:[]};
  ps.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),et=(p.parada||"-")+". "+p.cliente;
   if(m===null){r.inv++;r.falt.push(et+": monto inválido")}
   if(!s.e){r.pen++;r.falt.push(et+": sin marcar");return}
   if(s.e==="No confirmado"){r.nconf=(r.nconf||0)+1;r.falt.push(et+": NO CONFIRMADO, falta resolver");return}
-  if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");return}
-  if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");return}
+  if(s.e==="No contesta"){r.nc++;if(!s.ob)r.falt.push(et+": no contesta SIN motivo");viaje(r,s,et,pago);return}
+  if(s.e==="Devuelto"){r.dev++;if(!s.ob)r.falt.push(et+": devuelto SIN motivo");viaje(r,s,et,pago);return}
   r.ent++;
   if(!s.p){r.sinp++;r.sinpM+=m||0;r.falt.push(et+(m===0?": pedido de $0, falta marcar «Sin cobro»":": entregado SIN método de pago"));return}
   const c=cob(s,m),d=dif(s,m);
@@ -284,7 +292,7 @@ function calc(ps){const r={n:ps.length,ent:0,pen:0,nc:0,dev:0,sinp:0,sinpM:0,inv
   if(c===null)return;
   const pt=partes(s,m);if(!pt){r.sinp++;r.sinpM+=c;r.falt.push(et+": pago dividido incompleto");return}
   pt.forEach(([k,v])=>{r.m[k]+=v});if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length){r.sinf=(r.sinf||0)+1;r.falt.push(et+": pago digital SIN foto del comprobante")}r.reg+=c;if(s.v)r.conc+=c;else if(OFI)r.falt.push(et+": falta verificar en oficina")});
- r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;r.pagoDom=r.ent*pagoDe();r.entregar=r.ef-r.pagoDom;
+ r.ef=r.m.Efectivo;r.dg=r.m.QR+r.m.Nequi+r.m.Daviplata;r.pagoDom=(r.ent+r.via)*pago;r.entregar=r.ef-r.pagoDom;
  r.pc=r.reg-r.conc+r.sinpM;
  r.ok=OFI&&r.falt.length===0&&r.pc===0;
  return r}
@@ -299,12 +307,12 @@ function siguiente(ps){return ps.find(p=>!(st[p.id]||{}).e)}
 // Parada cerrada sin nada pendiente: se muestra en una línea. En oficina se cierra solo cuando está verificada.
 const AB=new Set();
 function cerrada(p){const s=st[p.id]||{},m=num(p.monto);if(!s.e||s.e==="No confirmado"||m===null)return false;
- if(s.e!=="Entregado")return !!s.ob;
+ if(s.e!=="Entregado")return !!s.ob&&(!!s.ll||!pagoDe(grupoDe(p.id)));
  const pt=partes(s,m);if(!s.p||!pt||dif(s,m)||s.cq)return false;
  if(pt.some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length)return false;
  return !OFI||!!s.v}
 // ---- Reporte del día: por domiciliario, por proveedora y lo que no se entregó. Sale de las mismas marcas y de calc(). ----
-function reporte(gs){const dom=gs.map(x=>({n:DATA[x].dom,r:calc(DATA[x].pedidos)})),pv={},no=[];let falta=0;
+function reporte(gs){const dom=gs.map(x=>({n:DATA[x].dom,r:calc(DATA[x].pedidos,pagoDe(x))})),pv={},no=[];let falta=0;
  gs.forEach((x,i)=>{falta+=dom[i].r.falt.length;DATA[x].pedidos.forEach(p=>{const s=st[p.id]||{},m=num(p.monto),k=p.prov||"Por confirmar",q=pv[k]=pv[k]||{ent:0,n:0,ef:0,dg:0,sin:0};q.n++;
   if(s.e==="Entregado"){q.ent++;const pt=partes(s,m);if(pt)pt.forEach(([a,v])=>{if(a==="Efectivo")q.ef+=v;else q.dg+=v});else q.sin++}
   else no.push({c:p.cliente,d:DATA[x].dom,e:s.e||"Sin marcar",o:s.ob||""})})});
@@ -341,7 +349,7 @@ function draw(){
   <div class="lbl">Entrega</div><div class="row est">${botones(p.id,"e",EST,s.e)}</div>
   ${s.e==="Entregado"?`<div class="lbl">${m===0?"Pedido de $0":"¿Cómo pagó?"}</div><div class="row">${botones(p.id,"p",m===0?[SINC].concat(s.p&&s.p!==SINC?[s.p]:[]):PAG.concat(s.p===SINC?[SINC]:[]),s.p)}</div>${dif(s,m)||s.cq?`<div class="alerta">⚠ La oficina cambió el valor${dif(s,m)?": cobraste "+esc(fmt(s.c))+" y ahora vale "+esc(fmt(m))+". Tu cuenta sigue con lo que cobraste":" después de cobrar: dile a la oficina cuánto cobraste"}</div><div class="row"><button type="button" data-act="set" data-id="${esc(p.id)}" data-c="c" data-v="1">Sí cobré ${esc(fmt(m))}</button></div>`:""}`:""}
   ${s.e==="Entregado"&&s.p==="Mixto"?`<div class="lbl">Pago dividido · ¿cuánto en efectivo?</div><div class="row"><input class="pe" inputmode="numeric" data-id="${esc(p.id)}" placeholder="Ej: 200000" value="${s.pe?esc(s.pe):""}"></div><div class="lbl">El resto${s.pe&&cob(s,m)!==null&&s.pe<cob(s,m)?" ("+esc(fmt(cob(s,m)-s.pe))+")":""} se pagó por</div><div class="row">${botones(p.id,"pd",DIG,s.pd)}</div>${partes(s,m)?`<div class="desc">💵 ${esc(pagoTxt(s,m))}</div>`:'<div class="alerta">⚠ Completa el pago dividido: efectivo y por dónde pagó el resto</div>'}`:""}
-  ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
+  ${s.e==="Devuelto"||s.e==="No contesta"?`<div class="lbl">¿Por qué? (motivo, ej: entregar en la noche)</div><div class="row"><input class="pe ob" list="motivos" data-id="${esc(p.id)}" maxlength="120" placeholder="Escribe o escoge el motivo" value="${s.ob?esc(s.ob):(borr()[p.id]?esc(borr()[p.id]):"")}"></div>${pagoDe()?`<div class="lbl">¿Llegaste a la dirección?</div><div class="row">${botones(p.id,"ll",[LLEGO,NOFUE],s.ll)}</div>`:""}`:s.ob?`<div class="desc">📝 ${esc(s.ob)}</div>`:""}
   ${s.e==="Entregado"&&!s.p?'<div class="alerta">⚠ '+(m===0?"Marca «Sin cobro» para cerrarlo":"Entregado sin método de pago: márcalo para que cuadre")+'</div>':""}
   ${(s.e==="Devuelto"||s.e==="No contesta")&&!s.ob&&!borr()[p.id]?'<div class="alerta">⚠ Falta el motivo: escríbelo o escógelo arriba</div>':""}
   ${s.e==="Entregado"&&partes(s,m)&&partes(s,m).some(([k])=>DIG.includes(k))&&!(FT[p.id]||[]).length?'<div class="alerta">📸 Pago digital: sube la FOTO del comprobante (valor, fecha y a quién se pagó)</div>':""}
@@ -352,7 +360,7 @@ function draw(){
  <progress class="barra" max="${r.n||1}" value="${r.n-r.pen-(r.nconf||0)}" aria-label="Avance de la ruta"></progress>
  <details class="mas"${OFI?" open":""}><summary>Ver todas las cuentas</summary><div class="sum2"><div><b>${fmt(r.ef)}</b><span>Efectivo</span></div><div><b>${fmt(r.dg)}</b><span>Digital</span></div>
  <div><b>${r.pen}</b><span>Pendientes</span></div><div><b>${r.nconf||0}</b><span>No confirmados</span></div><div><b>${r.nc} · ${r.dev}</b><span>No contesta · Devueltos</span></div><div class="${r.sinp?"mal":""}"><b>${r.sinp} · ${fmt(r.sinpM)}</b><span>Sin método de pago</span></div>
- <div><b>${pagoDe()?r.ent+" × "+fmt(pagoDe()):"No cobra"}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":pagoDe()?"Efectivo a entregar (ya descontado)":"Efectivo a entregar"}</span></div>
+ <div><b>${pagoDe()?viajesTxt(r)+" × "+fmt(pagoDe()):"No cobra"}</b><span>Pago domiciliario: ${fmt(r.pagoDom)}</span></div><div class="${r.entregar<0?"mal":"bien"}"><b>${fmt(r.entregar)}</b><span>${r.entregar<0?"La oficina le debe al domiciliario":pagoDe()?"Efectivo a entregar (ya descontado)":"Efectivo a entregar"}</span></div>
  <div><b>${fmt(r.reg)}</b><span>Total registrado</span></div><div class="${r.pc?"mal":""}"><b>${fmt(r.pc)}</b><span>Pendiente de conciliar</span></div><div class="${r.ok?"bien":""}"><b>${fmt(r.conc)}</b><span>Conciliado (oficina)</span></div>${r.dif?`<div class="mal"><b>${r.dif} · ${fmt(r.difM)}</b><span>Diferencia por cambio de valor</span></div>`:""}</div>
  <p class="det">QR ${fmt(r.m.QR)} · Nequi ${fmt(r.m.Nequi)} · Daviplata ${fmt(r.m.Daviplata)}<br>${r.ok?"✔ Ruta conciliada por la oficina":OFI?"⚠ NO conciliado: "+r.falt.length+" punto(s) por resolver":"La conciliación la hace la oficina en la hoja oficial"}</p></details>
  <details class="rep" id="repd"${repAb?" open":""}><summary>📊 Reporte del día</summary>${reporteHtml(reporte(OFI?GRUPOS:[g]))}</details>`;
@@ -360,7 +368,7 @@ function draw(){
 }
 function enlace(r){const ps=DATA[g].pedidos;const l=[];
  ps.forEach(p=>{const s=st[p.id]||{};l.push(`${p.parada||"-"}. ${p.cliente}: ${s.e||"Pendiente"}${s.e&&s.te?" a las "+s.te:""}${s.p?" ("+pagoTxt(s,num(p.monto))+")":s.e==="Entregado"?" (SIN MÉTODO DE PAGO)":""} ${num(p.monto)===null?"MONTO INVÁLIDO":dif(s,num(p.monto))?fmt(s.c)+" cobrado (ahora vale "+fmt(p.monto)+")":fmt(p.monto)}${s.ob?" · Motivo: "+s.ob:""}${p.prov?" · Prov: "+p.prov:""}${(FT[p.id]||[]).length?" · 📸":""}`)});
- const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?r.ent+" entregados × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})${r.dif?"\n⚠ Diferencia por cambio de valor: "+r.dif+" ("+fmt(r.difM)+")":""}\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
+ const t=`*Ruta ${DATA[g].ruta} · ${DATA[g].dom} · ${FECHA}*\n\n${l.join("\n")}\n\n💵 Efectivo cobrado: ${fmt(r.ef)}\n🛵 Pago domiciliario: ${pagoDe()?viajesTxt(r)+" × "+fmt(pagoDe())+" = "+fmt(r.pagoDom):"no cobra, no se descuenta"}\n*💰 Efectivo a entregar a la oficina: ${fmt(r.entregar)}*${r.entregar<0?" (la oficina le debe al domiciliario)":""}\n📱 QR: ${fmt(r.m.QR)} · Nequi: ${fmt(r.m.Nequi)} · Daviplata: ${fmt(r.m.Daviplata)}\n*Total registrado (declarado): ${fmt(r.reg)}*\n⚠ Entregados sin método de pago: ${r.sinp} (${fmt(r.sinpM)})${r.dif?"\n⚠ Diferencia por cambio de valor: "+r.dif+" ("+fmt(r.difM)+")":""}\n⏳ Pendiente de conciliar: ${fmt(r.pc)}\n✅ Conciliado por la oficina: ${fmt(r.conc)}\n${r.ok?"Estado: conciliado por la oficina.":"Estado: NO conciliado."}${r.falt.length?"\nPor resolver:\n- "+r.falt.join("\n- "):""}\n_El cuadre oficial es el de la hoja de la oficina._`;
  RESUMEN=t;$("wa").href="https://wa.me/?text="+encodeURIComponent(t)}
 let RESUMEN="",repAb=false;
 // En celular se usa el menú de compartir del sistema (sirve en iPhone y Android); si no existe, queda el enlace a WhatsApp.
@@ -440,7 +448,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
  if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
  if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
-  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="v"||c==="c"?["1"]:[]).includes(v))return;
+  if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="ll"?[LLEGO,NOFUE]:c==="v"||c==="c"?["1"]:[]).includes(v))return;
   AB.delete(id);cambiar(id,c,v)}});
 document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if(!i||!PEDIDOS[i.dataset.id])return;
  if(i.classList.contains("ob")){limpiarBorr(i.dataset.id);cambiar(i.dataset.id,"ob",i.value);return}
