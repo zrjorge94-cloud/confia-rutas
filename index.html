@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hncSyeLcMCLbsNBbM/0zJoj6gON9O4aj7gD9GJQA41k=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-66aR1qhnMSukFbLqr0SA17lMxxILBG0V7TeSUHhVpeg=' 'sha256-aeTaDueFYDB0/eYPyF1BD/p1CnIVuCKGc8J1g4S/8+Q='; style-src 'sha256-E/L3K/OKxzaJ8ed9IxNic3qz16M2x9Wl1HGoeHhPuII='; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de rutas</title><meta name='referrer' content='no-referrer'><meta name='robots' content='noindex'><link rel='icon' href='icono.png'><link rel='apple-touch-icon' href='icono.png'>
 <style>
@@ -76,14 +76,17 @@ const OFI=MODO==="oficina";
 // Ruta vencida (desde 2 días después de la entrega): no deja navegar ni marcar, pero el cuadre y las fotos se pueden recuperar hasta que se borren a mano.
 const VENC=(()=>{const c=new Date(FISO+"T23:59:59");c.setDate(c.getDate()+1);return new Date()>c})();
 // ---- Fotos (QR / comprobantes): se toman con la cámara y quedan en este equipo, comprimidas ----
-const KFOT=KEY+"_fotos", FMAX=3; let FT={};
-try{const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))Object.keys(x).forEach(k=>{if(Array.isArray(x[k])){const l=x[k].filter(d=>typeof d==="string"&&d.startsWith("data:image/"));if(l.length)FT[k]=l}})}catch(e){FT={}}
+const KFOT=KEY+"_fotos", FMAX=3; let FT={},fotSin=false;
+function leerFotos(){const f={};const x=JSON.parse(localStorage.getItem(KFOT)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))Object.keys(x).forEach(k=>{if(Array.isArray(x[k])){const l=x[k].filter(d=>typeof d==="string"&&d.startsWith("data:image/"));if(l.length)f[k]=l}});return f}
+// La ruta puede estar abierta en dos pestañas: antes de tocar las fotos se leen las guardadas, para no pisar las de la otra. Si hay una foto sin guardar (memoria llena), no se relee.
+function sincFotos(){if(fotSin)return;try{FT=leerFotos()}catch(e){}}
+sincFotos();
 // Celular sin espacio: se borran solo las FOTOS de rutas ya vencidas, la más vieja primero, y se reintenta. Nunca las marcas ni la ruta abierta.
 function liberar(){const l=new Date();l.setDate(l.getDate()-2);const f=l.getFullYear()+"-"+("0"+(l.getMonth()+1)).slice(-2)+"-"+("0"+l.getDate()).slice(-2);let v=null;
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^ctl3_(\d{4}-\d{2}-\d{2})_.+_fotos$/.exec(k||"");if(m&&m[1]<=f&&k!==KFOT&&(!v||m[1]<v[0]))v=[m[1],k]}
  if(!v)return false;localStorage.removeItem(v[1]);const c=document.getElementById("conf");c.hidden=false;c.textContent="ℹ El celular estaba sin espacio: se borraron las fotos viejas del "+v[0].split("-").reverse().join("/")+". Las marcas siguen guardadas.";return true}
 function poner(k,v){for(;;){try{localStorage.setItem(k,v);return true}catch(e){try{if(!(e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22))||!liberar())return false}catch(x){return false}}}}
-function guardarFotos(){return poner(KFOT,JSON.stringify(FT))}
+function guardarFotos(){const v=JSON.stringify(FT);let ok=false;try{ok=poner(KFOT,v)&&localStorage.getItem(KFOT)===v}catch(e){}fotSin=!ok;return ok}
 // Se lee como data: (la política de seguridad del archivo solo deja mostrar imágenes data:).
 function comprimir(file){return new Promise((ok,mal)=>{const fr=new FileReader();fr.onerror=mal;
  fr.onload=()=>{const im=new Image();
@@ -135,7 +138,9 @@ function ordenGuardado(){try{const o=JSON.parse(localStorage.getItem(kOrd())||"n
 function baseIgual(){const b=JSON.parse(localStorage.getItem(kOrd()+"_base")||"null");if(!Array.isArray(b))return false;const h=DATA[g].pedidos.map(p=>p.id);return b.filter(i=>h.includes(i)).join()===h.filter(i=>b.includes(i)).join()}
 function guardarOrden(ids){localStorage.setItem(kOrd()+"_base",JSON.stringify(DATA[g].pedidos.map(p=>p.id)));localStorage.setItem(kOrd(),JSON.stringify(ids))}
 function ordenados(){const base=DATA[g].pedidos,o=ordenGuardado()||[];
- const pos=new Map(o.map((id,i)=>[id,i]));const ps=base.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e3+base.indexOf(a))-(pos.has(b.id)?pos.get(b.id):1e3+base.indexOf(b)));
+ // Un pedido nuevo entra donde lo puso la oficina (detrás del que va antes allá, o de primero), no al final.
+ const ps=o.map(id=>base.find(p=>p.id===id)).filter((p,i,l)=>p&&l.indexOf(p)===i);
+ base.forEach((p,i)=>{if(!ps.includes(p))ps.splice(i?ps.indexOf(base[i-1])+1:0,0,p)});
  ps.forEach((p,i)=>p._pos=i+1);return ps}
 function mover(id,d){const ps=ordenados(),i=ps.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=ps.length)return;
  [ps[i],ps[j]]=[ps[j],ps[i]];try{guardarOrden(ps.map(p=>p.id))}catch(e){alert("No se pudo guardar el orden en este celular.")}draw()}
@@ -409,7 +414,7 @@ function pedirReset(){if(VENC)return;const b=$("rs");
  save();draw()}
 document.addEventListener("change",async ev=>{const inp=ev.target.closest("input[data-foto]");if(!inp||!inp.files||!inp.files[0])return;
  const id=inp.dataset.foto;if(!PEDIDOS[id])return;
- try{const d=await comprimir(inp.files[0]);const l=FT[id]=FT[id]||[];if(l.length>=FMAX)return;l.push(d);
+ try{const d=await comprimir(inp.files[0]);sincFotos();const l=FT[id]=FT[id]||[];if(l.length>=FMAX)return;l.push(d);
   if(!guardarFotos())alert("⚠ La foto quedó en pantalla pero NO se pudo guardar (memoria llena). Envíala ya con 📤 Enviar.");
   const s=st[id]=st[id]||{h:[]};addH(s,hora(),"Foto tomada ("+l.length+")");save()}
  catch(e){alert("No se pudo leer la foto. Intenta de nuevo.")}
@@ -445,7 +450,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],#rs
  if(act==="restaurar"){restaurar();return}
   if(act==="ordreset"){if(confirm("¿Volver al orden original de la oficina?")){try{localStorage.removeItem(kOrd())}catch(e){}draw()}return}
  if(act==="fsend"){compartir([b.dataset.id]);return}
- if(act==="fdel"){const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
+ if(act==="fdel"){sincFotos();const l=FT[b.dataset.id];if(l&&l.length&&confirm("¿Borrar la última foto de este pedido?")){l.pop();if(!l.length)delete FT[b.dataset.id];guardarFotos();draw()}return}
  if(act==="tab"){const i=Number(b.dataset.i);if(GRUPOS[i]){g=GRUPOS[i];desarmar();draw()}return}
  if(act==="set"){const id=b.dataset.id,c=b.dataset.c,v=b.dataset.v;
   if(!PEDIDOS[id]||!(c==="e"?EST:c==="p"?PAG.concat(SINC):c==="pd"?DIG:c==="ll"?[LLEGO,NOFUE]:c==="v"||c==="c"?["1"]:[]).includes(v))return;
@@ -455,7 +460,8 @@ document.addEventListener("change",ev=>{const i=ev.target.closest("input.pe");if
  if(i.value.trim()==="")return;cambiar(i.dataset.id,"pe",i.value)});
 document.addEventListener("toggle",ev=>{if(ev.target.id==="repd")repAb=ev.target.open},true);
 // Otra pestaña con este mismo archivo guardó cambios: se cargan y se avisa (no se sobrescriben).
-window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
+window.addEventListener("storage",e=>{if(e.key===KFOT){sincFotos();draw();return}
+ if(e.key===KEY&&e.newValue!==ultimoCrudo)recargar("Se cargaron cambios hechos en otra pestaña o ventana con este mismo archivo.")});
 const hoy=new Date(),ini=new Date(FISO+"T00:00:00"),fin=new Date(FISO+"T23:59:59");
 if(VENC){const av=$("aviso");av.hidden=false;av.textContent="⛔ Esta ruta ya venció ("+FECHA+"). Solo sirve para recuperar el cuadre y las fotos: envíalos a la oficina. Para trabajar, pide la ruta de hoy.";["shr","rs"].forEach(i=>$(i).hidden=true);$("bor").hidden=false}
 else if(hoy>fin){const av=$("aviso");av.hidden=false;av.textContent="⚠ Este archivo es del "+FECHA+". Puede estar desactualizado: pide el de hoy y borra este."}
